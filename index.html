@@ -303,7 +303,7 @@ function known(){const m=new Set();for(const k in P.done){const[u,l]=k.split('-'
 
 /* ---------- voice and sounds ---------- */
 /* Katja (ElevenLabs), one file per unit: voice/unit-<n>.json holds its 21 clips as base64 mp3, in course order. Units not listed here use the fallback voice. */
-const VOICED=[0,1,2,3,4,5];
+const VOICED=[0,1,2,3,4,5,6,7];
 const clip=new Audio(),clips=new Map();clip.preload='auto';
 function fetchClip(x){if(!x||!VOICED.includes(x.u))return Promise.resolve(null);
   if(!clips.has(x.u))clips.set(x.u,fetch(`voice/unit-${x.u}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>a.map(b=>URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'audio/mpeg'})))).catch(()=>{clips.delete(x.u);return null}));
