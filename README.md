@@ -12,6 +12,7 @@ A German learning app (A1) for English speakers, taught by Harley.
 
 - `index.html`: the whole app (course content is the `U` array in the first script)
 - `harley.glb`: Harley's 3D model
+- `voice/`: German clips, one file per unit (voice: Katja, made with [ElevenLabs](https://elevenlabs.io))
 - `apple-touch-icon.png`: Home Screen icon
 
 ## Run locally
@@ -22,4 +23,4 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. Opening `index.html` directly will not load the 3D model.
 
-Outside Claude, progress is saved in the browser only and the German voice is the device's own.
+Outside Claude, progress is saved in the browser only and units without recorded clips use the device's own German voice.
