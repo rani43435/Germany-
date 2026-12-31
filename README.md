@@ -1,8 +1,10 @@
 # Harley Deutsch
 
-A German course (A1) for Arabic speakers, taught by Harley.
+A German learning app (A1) for English speakers, taught by Harley.
 
-- 10 units, 40 lessons, plus mistake review
+- 10 units, 40 lessons, 210 words and phrases
+- Practice modes: 60-second rush, mistakes, listening, der/die/das, typing
+- Searchable word list, weekly progress, badges and settings
 - Listening, word tiles, matching, der/die/das and typing exercises
 - XP, daily goal and streak, no limit on questions
 
@@ -10,6 +12,7 @@ A German course (A1) for Arabic speakers, taught by Harley.
 
 - `index.html`: the whole app (course content is the `U` array in the first script)
 - `harley.glb`: Harley's 3D model
+- `apple-touch-icon.png`: Home Screen icon
 
 ## Run locally
 
