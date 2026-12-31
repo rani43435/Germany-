@@ -19,6 +19,11 @@ const{listen,openListen,pauseListen,listenOpen,miniSync}=(()=>{
     if(!kn.size)return[{k:'all',t:'Preview: '+U[0].t,items:slice(0,0)}];
     return[{k:'all',t:"Everything I've learned",items:ALL.filter(x=>kn.has(x))},{k:'due',t:'Due today',items:dueItems()},{k:'weak',t:'The ones I miss',items:Object.keys(P.weak).map(k=>BY[k]).filter(Boolean)},
       ...U.map((u,i)=>({k:'u'+i,t:u.t,items:ALL.filter(x=>x.u===i&&kn.has(x))})).filter(s=>s.items.length)]}
+  /* more than one playlist holds: due and missed items first, then the weakest */
+  function urgent(l){
+    if(l.length<=MOST)return l;
+    const due=new Set(dueItems()),rank=x=>(P.weak[x.de]?0:due.has(x)?1:2)*10+Math.max(0,strength(x.de));
+    return l.map((x,i)=>[rank(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,MOST).map(r=>r[2])}
   const chosen=l=>l.find(s=>s.k===choice().what&&s.items.length)||l.find(s=>s.items.length);
   function setup(){
     const c=choice(),l=sources(),sel=chosen(l),n=sel.items.length;
@@ -30,9 +35,9 @@ const{listen,openListen,pauseListen,listenOpen,miniSync}=(()=>{
       <h2 class="sec">How</h2><div class="picks">${Object.entries(HOW).map(([k,[t,s]])=>`<button data-how="${k}" aria-pressed="${k===c.how}"><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>
       <h2 class="sec">Pause</h2><div class="seg">${PAUSE.map(([v,t])=>`<button data-pause="${v}" aria-pressed="${v===c.pause}">${t}</button>`).join('')}</div>
       <div class="switches">${toggle('shuffle','Shuffle')}${toggle('repeat','Repeat')}</div>
-      <div class="go"><button class="main" data-play>Play</button>${n>MOST?`<p>${c.shuffle?'A random':'The first'} ${MOST} of ${n} items.</p>`:''}</div>`}
+      <div class="go"><button class="main" data-play>Play</button>${n>MOST?`<p>${c.shuffle?`A random ${MOST} of ${n} items.`:`${MOST} of ${n} items, the ones you need most first.`}</p>`:''}</div>`}
   $('lsSetup').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=choice();
-    if('play'in d){const s=chosen(sources());return openListen(s.items,s.t)}
+    if('play'in d){const s=chosen(sources());return openListen(c.shuffle?s.items:urgent(s.items),s.t)}
     if('back'in d)return listen();
     if(d.what)c.what=d.what;else if(d.how)c.how=d.how;else if(d.pause)c.pause=+d.pause;else if(d.k)c[d.k]=c[d.k]?0:1;
     save();setup();
