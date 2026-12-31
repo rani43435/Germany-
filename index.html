@@ -178,7 +178,7 @@ nav button[aria-current=page]{color:#fff;background:#3a2874}
 .sent{font-size:24px;font-weight:800;margin:10px 0 20px;line-height:1.35}
 .sent u{text-decoration:none;color:var(--lav)}
 #typed{width:100%;height:60px;border-radius:18px;border:2px solid var(--line);background:var(--panel);padding:0 18px;font-size:20px;font-weight:700;-webkit-user-select:text;user-select:text}
-.keys{display:flex;gap:9px;margin-top:11px}.keys button{width:54px;height:48px;border-radius:14px;background:var(--panel2);font-size:20px;font-weight:700}
+.hint{margin:16px 0 0;color:var(--soft);font-size:15px}#typed::placeholder{color:#988bb5;font-size:16px;font-weight:500}.gaps{grid-template-columns:repeat(2,minmax(0,1fr))}.gaps .opt{text-align:center}.keys{display:flex;gap:9px;margin-top:8px}.keys button{width:54px;height:48px;border-radius:14px;background:var(--panel2);font-size:20px;font-weight:700}
 .new{display:grid;gap:9px}
 .new button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border-radius:18px;background:var(--panel);text-align:left}
 .new button:active{background:var(--panel2)}
@@ -379,6 +379,7 @@ const toks=s=>s.replace(/[.,!?]/g,'').split(' ');
 const POOL=[...new Set(ALL.filter(y=>y.k==='p').flatMap(y=>toks(y.de)))];
 const build=(x,listen)=>{const a=toks(x.de),low=a.map(s=>s.toLowerCase());return{t:'build',...base(x),listen,a,tiles:shuf([...a,...shuf(POOL.filter(s=>!low.includes(s.toLowerCase()))).slice(0,3)])}};
 const blank=x=>{const a=toks(x.de);return{t:'blank',...base(x),a:a.reduce((m,s)=>s.length>m.length?s:m)}};
+const gap=x=>{const b=blank(x),n=b.a.length,o=shuf(POOL.filter(s=>s.toLowerCase()!==b.a.toLowerCase()&&!x.de.includes(s)&&(s[0]===s[0].toUpperCase())===(b.a[0]===b.a[0].toUpperCase()))).sort((p,q)=>Math.abs(p.length-n)-Math.abs(q.length-n)).slice(0,3);return{...b,t:'gap',opts:shuf([b.a,...o])}};
 const hasArt=x=>/^(der|die|das) /.test(x.de),art=x=>({t:'art',...base(x),a:x.de.slice(0,3)});
 const match=xs=>({t:'match',pairs:xs.map(x=>[x.de,x.en])});
 function make(u,l){
@@ -393,7 +394,7 @@ function make(u,l){
     return[match(w.slice(0,5)),toDe(w[5]),build(p[0]),toEn(w[6],true),...n.slice(0,2).map(art),build(p[1],true),blank(p[2]),toEn(p[3],true),build(p[4]),match(w.slice(7,12)),blank(p[5]),build(p[6],true),toDe(p[7])]}
   const n=shuf(w.filter(hasArt)),old=l?U[u].w.slice(0,l*4).map(x=>BY[x[0]]):[];
   return[{t:'new',items:w.map(x=>[x.de,x.en]),tip:l?'':U[u].tip},toEn(w[0]),toEn(w[1]),toDe(w[2]),toEn(w[3],true),...n.slice(0,2).map(art),match(shuf([...w,...shuf(old)].slice(0,5))),
-    {t:'new',items:p.map(x=>[x.de,x.en]),tip:''},toEn(p[0]),build(p[0]),build(p[1]),toEn(p[1],true),toDe(p[2]),build(p[2],true),blank(p[0]),build(p[2])]}
+    {t:'new',items:p.map(x=>[x.de,x.en]),tip:''},toEn(p[0]),build(p[0]),build(p[1]),toEn(p[1],true),toDe(p[2]),build(p[2],true),gap(p[0]),build(p[2])]}
 
 /* ---------- run ---------- */
 let tick=0;
@@ -410,7 +411,8 @@ function draw(){const c=cur,E=$('ex');
   if(c.t==='pick'){c.f==='de'?ask('How do you say this?',c.en):c.listen?ask('What did you hear?','',1):ask('What does this mean?',c.de,1);E.innerHTML=`<div class="opts">${c.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`+mute(c)}
   if(c.t==='art'){ask('der, die or das?',c.en);E.innerHTML=`<p class="sent"><u>____</u> ${esc(c.de.slice(4))}</p><div class="opts three">${['der','die','das'].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
   if(c.t==='build'){c.listen?ask('Build what you hear','',1):ask('Say it in German',c.en);given=[];E.innerHTML=`<div id="ans"></div><div class="tiles">${c.tiles.map((s,i)=>`<button class="tile" data-t="${i}">${esc(s)}</button>`).join('')}</div>`+mute(c)}
-  if(c.t==='blank'){ask('Type the missing word',c.en);const a=c.de.slice(0,c.de.indexOf(c.a));E.innerHTML=`<p class="sent">${esc(a)}<u>${'_'.repeat(Math.min(9,c.a.length))}</u>${esc(c.de.slice(a.length+c.a.length))}</p><input id="typed" lang="de" aria-label="Missing word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="keys">${[...'äöüß'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`;
+  if(c.t==='gap'){ask('Pick the missing word',c.en);const i=c.de.indexOf(c.a);E.innerHTML=`<p class="sent">${esc(c.de.slice(0,i))}<u>_____</u>${esc(c.de.slice(i+c.a.length))}</p><div class="opts gaps">${c.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+  if(c.t==='blank'){ask('Type the missing word',c.en);const a=c.de.slice(0,c.de.indexOf(c.a));E.innerHTML=`<p class="sent">${esc(a)}<u>${esc(c.a[0])}${'_'.repeat(Math.max(1,c.a.length-1))}</u>${esc(c.de.slice(a.length+c.a.length))}</p><input id="typed" lang="de" aria-label="Missing word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tap here and type the whole word"><p class="hint">No German keyboard? Add these letters:</p><div class="keys">${[...'äöüß'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`;
     $('typed').oninput=()=>{$('check').disabled=!$('typed').value.trim()}}
   if(c.t==='match'){L.u==='rush'?ask('60-second rush',`${L.pairs} pairs`):ask('Match the pairs','Tap one on each side.',0,1);given={left:c.pairs.length,sel:null};const A=shuf(c.pairs),B=shuf(c.pairs);
     E.innerHTML=`<div class="pairs">${A.map((x,i)=>`<button class="opt" data-m="${esc(x[0])}" data-g>${esc(x[0])}</button><button class="opt" data-m="${esc(B[i][0])}">${esc(B[i][1])}</button>`).join('')}</div>`}}
