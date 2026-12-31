@@ -19,7 +19,7 @@ function learn(){const[nu,nl]=next(),t=todayXp(),g=P.set.goal,due=dueItems().len
     ['review',due?1-due/mem:mem?1:0,'Keep what you know',due?due+' due':mem?'All caught up':'Finish a lesson first',!mem],
     ['listen',sec/300,'Listen for 5 minutes',sec>=300?'Done for today':`${Math.floor(sec/60)} of 5 minutes`]]
     .map(([k,f,h,p,off])=>`<button data-go="${k}" ${off?'disabled':''}>${ring(f)}<span><b>${h}</b><em>${p}</em></span></button>`).join('');
-  $('start').textContent=due>=8?(due>15?`Review 15 of ${due} due items`:`Review ${due} due items`):all?`Repeat ${U[nu].t}, lesson ${nl+1}`:`${P.xp?'Next lesson':'First lesson'}: ${U[nu].t}, ${nl+1} of 4`;
+  $('start').textContent=due>=8?(due>15?`Review 15 of ${due} due items`:`Review ${due} due items`):all?`Repeat ${U[nu].t}, lesson ${nl+1}`:P.xp?`Next: ${U[nu].t}, lesson ${nl+1}`:'Start the first lesson';
   $('units').innerHTML=U.map((u,i)=>{const it=inUnit(i),solid=it.filter(x=>strength(x.de)>=4).length,st=[0,1,2,3].map(l=>lessonState(i,l)),n=st.filter(x=>x==='done').length;
     return`<button class="chapter" data-u="${i}" aria-haspopup="dialog" aria-label="${esc(`${u.t}. ${u.s}. ${n} of 4 lessons done, ${solid} of ${it.length} solid`)}"><svg class="pic" viewBox="0 0 140 140" aria-hidden="true">${PIC[i]}</svg><b>${u.t}</b><em>${u.s}</em><span class="steps">${st.map((x,l)=>`<i class="${x}">${x==='done'?ic(I.ok):l+1}</i>`).join('')}</span><small>${solid} of ${it.length} solid</small></button>`}).join('')}
 function lessonState(u,l){const[nu,nl]=next();return P.done[u+'-'+l]?'done':u===nu&&l===nl?'current':'open'}
@@ -63,7 +63,7 @@ function me(){const items=[...known()],kn=items.length,solid=items.filter(x=>pow
   $('badges').innerHTML=[['First steps','Finish a lesson',les,1,I.chat],['On a roll','3 days in a row',P.best,3,I.fire],['Full week','7 days in a row',P.best,7,I.fire],['Flawless','A lesson with no mistakes',P.perfect,1,I.star],['Word collector','Learn 50 words and phrases',kn,50,I.book],['Lightning','20 pairs in the rush',P.rush,20,I.bolt],['Halfway','Finish 20 lessons',les,20,I.ok],['Fluent-ish','Finish all 40 lessons',les,40,I.star],['Train ride','Listen for 30 minutes',P.heardTotal/60,30,I.spk],['Solid ground','Get 50 items to Solid',solid,50,I.ok]]
    .map(([t,s,v,g,i])=>`<div class="badge ${v>=g?'got':''}">${ic(i)}<b>${t}</b>${s}${v>=g?'':`<div class="track"><i style="width:${v/g*100}%"></i></div>`}</div>`).join('');
   const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${P.set[k]===v}">${t}</button>`).join('')}</div>`;
-  $('set').innerHTML=`<div><p>Daily goal (XP)</p>${seg('goal',[[10,10],[20,20],[30,30],[50,50]])}</div><div><p>German voice</p>${seg('slow',[[0,'Normal'],[1,'Slower']])}</div><div><p>Sound effects</p>${seg('sound',[[1,'On'],[0,'Off']])}</div><div>Offline: <span id="offline"></span></div><div>Voice: Katja, made with elevenlabs.io</div>`;offline()}
+  $('set').innerHTML=`<div><p>Daily goal (XP)</p>${seg('goal',[[10,10],[20,20],[30,30],[50,50]])}</div><div><p>German voice</p>${seg('slow',[[0,'Normal'],[1,'Slower']])}</div><div><p>Sound effects</p>${seg('sound',[[1,'On'],[0,'Off']])}</div><div>Offline: <span id="offline"></span></div><div>German: Katja, made with elevenlabs.io. English: Kristin.</div>`;offline()}
 $('set').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.set[b.dataset.k]=+b.dataset.v;save();me();if(b.dataset.k==='slow')pauseListen(),speak('Ich heiße Harley.')};
 
 /* actions: [{t,s,tag,main,second,f}]; plain ones are list rows, main and second are big buttons */
@@ -176,7 +176,7 @@ function grade(id,ok){L.tried++;L.combo=ok?L.combo+1:0;if(!L.seen[id]){L.seen[id
 function result(ok,note){locked=true;const c=cur;
   if(c.t!=='match'){grade(c.id,ok);if(!ok&&L.u!=='check')L.q.push(c)}
   H().mood(ok?'happy':'sad');tone(ok?[660,880,1100]:[330,250],.1);$('foot').className=ok?'ok':'bad';$('fb').hidden=false;
-  $('fb').innerHTML=esc(ok&&L.combo&&L.combo%5===0?`${L.combo} in a row! Show-off.`:pick(ok?LINES.ok:LINES.bad))+(c.t==='match'?'':`<span>${note||''}<bdi lang="de">${esc(c.de)}</bdi><br>${esc(c.en)}</span>`);
+  $('fb').innerHTML=esc(ok&&L.combo&&L.combo%5===0?`${L.combo} in a row. Show-off.`:pick(ok?LINES.ok:LINES.bad))+(c.t==='match'?'':`<span>${note||''}<bdi lang="de">${esc(c.de)}</bdi><br>${esc(c.en)}</span>`);
   $('ex').querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===c.a)x.classList.add('ok');else if(x.classList.contains('sel'))x.classList.add('bad')});
   $('check').textContent='Continue';$('check').disabled=false;if(c.t!=='match'&&!(ok&&c.t==='pick'))speak(c.de)}
 $('check').onclick=()=>{if(!L)return;if(cur.t==='new'||locked){L.i++;return step()}
@@ -188,10 +188,10 @@ function finish(){const rush=L.u==='rush',check=L.u==='check',cards=L.u==='cards
   $('endT').textContent=rush?(L.pairs>old?'New best!':"Time's up"):typeof L.u==='number'?'Lesson complete':check?(L.right===n?'You know it.':L.right>=n*.75?'Nearly there.':"Not yet. That's what this was for."):cards?'Cards done':'Practice complete';
   $('endN').innerHTML=nums([['+'+x,'XP'],rush?[L.pairs,'pairs']:check||cards?[L.right+'/'+n,check?'correct':'got it']:[Math.round(acc*100)+'%','correct'],[streakNow(),'day streak']]);
   $('endMiss').hidden=$('endFix').hidden=!miss.length;$('endMiss').innerHTML=miss.map(k=>`<button class="row" data-de="${esc(k)}">${ic(I.spk)}<span><b lang="de">${esc(k)}</b><em>${esc(BY[k].en)}</em></span></button>`).join('');$('endFix').onclick=()=>begin('misses',miss);
-  const low=check&&L.right<n*.75;L=null;cur=null;show('end');document.querySelectorAll('.bit').forEach(b=>b.remove());
+  const low=check&&L.right<n*.75;L=null;cur=null;show('end');document.querySelectorAll('.halo').forEach(b=>b.remove());
   if(low){say('Now we know what to practise.');H().mood('look');return}
   say(pick(LINES.end));H().mood('party');tone([523,659,784,1047],.13);
-  $('end').insertAdjacentHTML('beforeend',Array.from({length:26},(_,i)=>`<i class="bit" style="left:${Math.random()*100}%;background:${['#8a5cff','#c9b8ff','#f0ecf8'][i%3]};animation-delay:${Math.random()*.9}s"></i>`).join(''))}
+  $('end').insertAdjacentHTML('beforeend','<i class="halo"></i><i class="halo"></i>')}
 $('endMiss').onclick=e=>{const b=e.target.closest('[data-de]');if(b)speak(b.dataset.de)};
 $('endGo').onclick=()=>{$('end').hidden=true;go(view);if(view==='learn')$('learn').scrollTop=0};
 $('quit').onclick=()=>sheet('Leave this round?',"You'll lose the progress in it. The mistakes stay saved.",[{t:'Leave',main:1,f:()=>{clearInterval(tick);hush();go(view);say("Fine, later. I'll wait here.")}}]);

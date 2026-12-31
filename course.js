@@ -47,13 +47,14 @@ D('b','M70 14 126 62H14Z')+D('a','M26 62h88v62H26Z')+D('c','M88 62h26v62H88Z')+D
 D('b','M70 22 134 50 70 78 6 50Z')+D('d','M34 66v26c14 16 58 16 72 0V66L70 82Z')+S('M126 54v32',5)+O('c',126,92,7)+R('a',30,112,80,14,4)+R('c',36,104,68,8,3)];
 
 const LINES={
-hi:['You came back! I was about to send a dramatic notification.',"One short lesson and I'll leave you alone.",'Ready when you are.','Five minutes of German. Your coffee can wait.','I practised my waving. Did you practise your German?'],
-ok:['Correct! See? Easy.','Nice. I was going to help, but you had it.','Exactly right!',"Okay, I'm impressed.",'Correct. Telling Claude about this one.'],
-bad:['Close. But no.',"No worries, it'll come back in a bit.",'Even Germans get this wrong. Almost.','That one needs another round.'],
-poke:['Hey! That tickles.',"Okay okay, I'm awake.",'Again? Fine.',"I'm telling Claude.",'Rude. Do it again.'],
-end:["Officially smarter than yesterday.","Sehr gut! And I don't hand those out.",'A whole lesson, and nobody stopped you.'],
-listen:['I talk. You look out of the window.','Headphones in. The train can wait.',"Say it out loud. People will just move seats."],
-practice:['Repetition. Annoying, but it works.'],words:['Tap a word and I say it.'],me:['Look at you go.']};
+hi:['Back again. Good.','One lesson. Then you can go.','German first, phone later.','Five minutes. I counted.','You left some words here yesterday.','Ready when you are.','Today we sound slightly more German.','I kept your seat.'],
+ok:['Correct.','Correct. Annoyingly good.','Yes. Next.','That one stays.','Clean.','A German would nod at that.','Right. You barely hesitated.','Yep.'],
+bad:['Close. Not close enough.','No. It comes back later.','That one goes back in the pile.','Good guess. Wrong language.','Not quite. Look at it again.','German did that on purpose.','Almost. Which is a no.','Keep that one in mind.'],
+poke:['Yes?','I felt that.','Careful, I bruise.','Still here.','You have words to learn.','Again? Fine.','That tickles, technically.','I could do this all day. You have a train.'],
+end:['Done. That was tidy.','Sehr gut. I don\'t say that often.','That\'s one you won\'t need twice.','Good. Now use it on someone.','You can stop. Or not.','Better than yesterday.'],
+listen:['I talk, you look out of the window.','Headphones in.','Say it out loud. They\'ll move seats.','Eyes free, ears busy.'],
+practice:['Repetition. Dull, but it works.','Let\'s see what stuck.','No new words here. Just proof.'],
+words:['Tap one and I\'ll say it.','All of them, in one place.'],me:['Numbers. They\'re decent.','This is what it adds up to.']};
 
 const $=id=>document.getElementById(id),pick=a=>a[Math.random()*a.length|0];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
