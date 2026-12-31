@@ -13,7 +13,7 @@ A German learning app (A1) for English speakers, taught by Harley.
 - `index.html`: the whole app (course content is the `U` array in the first script)
 - `harley.glb`: Harley's 3D model
 - `voice/`: German clips, one file per unit (voice: Katja, made with [ElevenLabs](https://elevenlabs.io))
-- `apple-touch-icon.png`: Home Screen icon
+- `apple-touch-icon.png`, `harley-icon.png` (1024 px): app icon, `thumb.jpg`: cover picture
 
 ## Run locally
 
