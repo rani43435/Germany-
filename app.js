@@ -1,0 +1,221 @@
+/* ---------- screens ---------- */
+let view='learn',L=null,cur=null,locked=false,given=null;
+const wide=matchMedia('(min-width:1000px)'),say=t=>{$('talk').textContent=t};
+function place(){$(wide.matches?'side':L?'slotLesson':!$('end').hidden?'slotEnd':view==='listen'&&listenOpen()?'slotListen':'slotHome').append($('harley'))}
+wide.addEventListener('change',place);
+function show(id){for(const s of['learn','listen','practice','words','me','lesson','end'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end';$('nav').hidden=$('bar').hidden=full;miniSync();place()}
+function next(){for(let u=0;u<U.length;u++)for(let l=0;l<4;l++)if(!P.done[u+'-'+l])return[u,l];return[0,3]}
+function go(v){L=null;view=v;show(v);$('bStreak').textContent=streakNow();$('bXp').textContent=P.xp;
+  document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  ({learn,listen,practice,words,me})[v]();say(v==='learn'?(P.xp?pick(LINES.hi):"Hi, I'm Harley. Let's speak German."):pick(LINES[v]))}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){tone([520],.05);go(b.dataset.v);$(view).scrollTop=0}};
+
+const allDone=()=>U.every((_,u)=>[0,1,2,3].every(l=>P.done[u+'-'+l]));
+const ring=f=>`<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="fill" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${f>0?Math.min(100,f*100):0} 200"/>${f>=1?'<path d="m12 18.500 4 4 8-9"/>':''}</svg>`;
+const inUnit=u=>ALL.filter(x=>x.u===u),learnedIn=u=>{const kn=known();return inUnit(u).filter(x=>kn.has(x))};
+function learn(){const[nu,nl]=next(),t=todayXp(),g=P.set.goal,due=dueItems().length,mem=Object.keys(P.mem).length,sec=P.heard.day===day()?P.heard.sec:0,all=allDone(),les=P.lessonDay===day();
+  $('goalText').textContent=t>=g?`Goal reached: ${t} XP`:`${t} of ${g} XP`;
+  $('todayRows').innerHTML=[['lesson',les?1:0,'Learn something new',les?'Done for today':all?'Every lesson is finished':`${U[nu].t}, lesson ${nl+1}`],
+    ['review',due?1-due/mem:mem?1:0,'Keep what you know',due?due+' due':mem?'All caught up':'Finish a lesson first',!mem],
+    ['listen',sec/300,'Listen for 5 minutes',sec>=300?'Done for today':`${Math.floor(sec/60)} of 5 minutes`]]
+    .map(([k,f,h,p,off])=>`<button data-go="${k}" ${off?'disabled':''}>${ring(f)}<span><b>${h}</b><em>${p}</em></span></button>`).join('');
+  $('start').textContent=due>=8?(due>15?`Review 15 of ${due} due items`:`Review ${due} due items`):all?`Repeat ${U[nu].t}, lesson ${nl+1}`:`${P.xp?'Next lesson':'First lesson'}: ${U[nu].t}, ${nl+1} of 4`;
+  $('units').innerHTML=U.map((u,i)=>{const it=inUnit(i),solid=it.filter(x=>strength(x.de)>=4).length,st=[0,1,2,3].map(l=>lessonState(i,l)),n=st.filter(x=>x==='done').length;
+    return`<button class="chapter" data-u="${i}" aria-haspopup="dialog" aria-label="${esc(`${u.t}. ${u.s}. ${n} of 4 lessons done, ${solid} of ${it.length} solid`)}"><svg class="pic" viewBox="0 0 140 140" aria-hidden="true">${PIC[i]}</svg><b>${u.t}</b><em>${u.s}</em><span class="steps">${st.map((x,l)=>`<i class="${x}">${x==='done'?ic(I.ok):l+1}</i>`).join('')}</span><small>${solid} of ${it.length} solid</small></button>`}).join('')}
+function lessonState(u,l){const[nu,nl]=next();return P.done[u+'-'+l]?'done':u===nu&&l===nl?'current':'open'}
+function unitSheet(u){const kn=learnedIn(u),acts=[0,1,2,3].map(l=>{const st=lessonState(u,l);
+    return{t:l===3?'Unit review':'Lesson '+(l+1),s:l===3?'Everything from this unit, mixed':slice(u,l).slice(0,3).map(x=>x.de).join(', '),tag:{done:'Done',current:'Next',open:'Not yet'}[st],f:()=>st==='done'?lessonSheet(u,l):begin(u,l)}});
+  if(kn.length)acts.push({t:'Practise this unit',main:1,f:()=>begin('unit',u)},{t:'Listen to this unit',second:1,f:()=>openListen(kn,U[u].t)});
+  sheet(U[u].t,U[u].s,acts)}
+function lessonSheet(u,l){const name=l===3?'Unit review':'Lesson '+(l+1);
+  sheet(`${U[u].t}: ${name}`,'You finished this one. What now?',[{t:'Do it again',main:1,f:()=>begin(u,l)},{t:'Practise it harder',second:1,f:()=>begin('hard',{u,l})},{t:'Listen to it',second:1,f:()=>openListen(slice(u,l),`${U[u].t}: ${name}`)}])}
+$('units').onclick=e=>{const b=e.target.closest('.chapter');if(b){tone([520,660],.06);unitSheet(+b.dataset.u)}};
+$('todayRows').onclick=e=>{const k=e.target.closest('button')?.dataset.go;if(!k)return;
+  if(k==='lesson')return begin(...next());if(k==='review')return begin('review');
+  const kn=known();openListen(kn.size?ALL.filter(x=>kn.has(x)):slice(0,0),kn.size?"Everything I've learned":'Preview: '+U[0].t)};
+$('start').onclick=()=>dueItems().length>=8?begin('review'):begin(...next());
+$('view3d').onclick=()=>{H().mood('poke');tone([620,840,700],.08);say(pick(LINES.poke))};
+
+function practice(){const w=Object.keys(P.weak).length,none=!known().size,due=dueItems().length,first='Finish a lesson first';
+  $('modes').innerHTML=[['review',I.redo,'Review',none&&!due?first:due?`${due} due`:'All caught up. Practise your weakest instead?',none&&!due],['check',I.ok,'Do I really know it?',none?first:'No hints, one try each',none],['cards',I.book,'Flashcards',none?first:'Flip, then be honest',none],
+   ['rush',I.bolt,'60-second rush',P.rush?`Your best: ${P.rush} pairs`:'Match as many pairs as you can'],['weak',I.redo,'Fix my mistakes',w?`${w} waiting for you`:'Nothing to fix right now',!w],['listen',I.ear,'Listening','Understand it without reading it'],['art',I.tag,'der, die or das','The bit everyone gets wrong'],['type',I.pen,'Typing','Spell the missing word']]
+   .map(([k,i,t,s,off],n)=>`<button class="mode ${n?'':'big'}" data-m="${k}" ${off?'disabled':''}><i class="ico">${ic(i)}</i><span><b>${t}</b><em>${s}</em></span></button>`).join('')}
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b)begin(b.dataset.m)};
+
+let filter='All';
+const power=x=>Math.max(0,strength(x.de)); // 0..5 for a learned item
+const mark=x=>{const s=power(x);return`<i class="str" role="img" aria-label="${strengthLabel(s)}, strength ${s} of 5" title="${strengthLabel(s)}">${[1,2,3,4,5].map(n=>`<u${n<=s?' class="on"':''}></u>`).join('')}</i>`};
+function words(){const kn=known();$('chips').innerHTML=['All','Learned','Shaky','Mistakes'].map(f=>`<button aria-pressed="${f===filter}">${f}</button>`).join('');
+  const q=$('q').value.trim().toLowerCase(),fits=x=>(!q||(x.de+' '+x.en).toLowerCase().includes(q))&&(filter==='All'||(filter==='Learned'?kn.has(x):filter==='Shaky'?kn.has(x)&&power(x)<3:P.weak[x.de])),shown=ALL.filter(fits);
+  /* without a filter or a search, play only what is learned */
+  const play=(filter==='All'&&!q?shown.filter(x=>kn.has(x)):shown).slice(0,60),title=q?`Words: ${$('q').value.trim()}`:{All:"Everything I've learned",Learned:'Learned words',Shaky:'Shaky words',Mistakes:'My mistakes'}[filter];
+  $('playThese').hidden=!play.length;$('playThese').onclick=()=>openListen(play,title,'learn');
+  $('list').innerHTML=U.map((u,i)=>{const r=shown.filter(x=>x.u===i);return r.length?`<div class="group"><h3>${u.t}</h3>${r.map(x=>`<button class="row" data-de="${esc(x.de)}">${ic(I.spk)}<span><b lang="de">${esc(x.de)}</b><em>${esc(x.en)}</em></span>${kn.has(x)?mark(x):''}</button>`).join('')}</div>`:''}).join('')||`<p class="empty">${q?'No match. Try another spelling.':filter==='Learned'||(filter==='Shaky'&&!kn.size)?'Finish a lesson and its words show up here.':filter==='Shaky'?'Nothing shaky right now.':'No mistakes to review.'}</p>`}
+$('q').oninput=words;$('chips').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.textContent;words()}};
+$('list').onclick=e=>{const b=e.target.closest('.row');if(b){pauseListen();speak(b.dataset.de)}};
+
+const nums=a=>a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+function me(){const items=[...known()],kn=items.length,solid=items.filter(x=>power(x)>=4).length,les=Object.keys(P.done).length;$('nums').innerHTML=nums([[streakNow(),'day streak'],[P.xp,'total XP'],[kn,'learned']]);
+  const ds=[-6,-5,-4,-3,-2,-1,0].map(o=>{const d=new Date();d.setDate(d.getDate()+o);return[d.toLocaleDateString('en',{weekday:'short'}),o?P.days[day(o)]||0:todayXp(),!o]}),mx=Math.max(P.set.goal,...ds.map(d=>d[1]));
+  $('week').innerHTML=ds.map(([n,x,t])=>`<div class="${x?'hit':''} ${t?'td':''}">${x||''}<i style="height:${x/mx*72}px"></i>${n}</div>`).join('');
+  const parts=['New','Getting there','Solid'].map((t,i)=>[t,items.filter(x=>strengthLabel(power(x))===t).length,i]),soon=Object.values(P.mem).filter(m=>m.d===day(1)).length;
+  $('memory').innerHTML=`<div class="split" aria-hidden="true">${parts.map(([,n,i])=>n?`<i class="m${i}" style="flex-grow:${n}"></i>`:'').join('')}</div><div class="key">${parts.map(([t,n,i])=>`<span><i class="m${i}"></i>${t} <b>${n}</b></span>`).join('')}</div><p>${soon} due tomorrow</p>`;
+  $('badges').innerHTML=[['First steps','Finish a lesson',les,1,I.chat],['On a roll','3 days in a row',P.best,3,I.fire],['Full week','7 days in a row',P.best,7,I.fire],['Flawless','A lesson with no mistakes',P.perfect,1,I.star],['Word collector','Learn 50 words and phrases',kn,50,I.book],['Lightning','20 pairs in the rush',P.rush,20,I.bolt],['Halfway','Finish 20 lessons',les,20,I.ok],['Fluent-ish','Finish all 40 lessons',les,40,I.star],['Train ride','Listen for 30 minutes',P.heardTotal/60,30,I.spk],['Solid ground','Get 50 items to Solid',solid,50,I.ok]]
+   .map(([t,s,v,g,i])=>`<div class="badge ${v>=g?'got':''}">${ic(i)}<b>${t}</b>${s}${v>=g?'':`<div class="track"><i style="width:${v/g*100}%"></i></div>`}</div>`).join('');
+  const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${P.set[k]===v}">${t}</button>`).join('')}</div>`;
+  $('set').innerHTML=`<div><p>Daily goal (XP)</p>${seg('goal',[[10,10],[20,20],[30,30],[50,50]])}</div><div><p>German voice</p>${seg('slow',[[0,'Normal'],[1,'Slower']])}</div><div><p>Sound effects</p>${seg('sound',[[1,'On'],[0,'Off']])}</div><div>Offline: <span id="offline"></span></div><div>Voice: Katja, made with elevenlabs.io</div>`;offline()}
+$('set').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.set[b.dataset.k]=+b.dataset.v;save();me();if(b.dataset.k==='slow')pauseListen(),speak('Ich heiße Harley.')};
+
+/* actions: [{t,s,tag,main,second,f}]; plain ones are list rows, main and second are big buttons */
+let shActs=[],shBack=null;
+function sheet(t,p,acts,no='Not now'){shActs=acts;$('shT').textContent=t;$('shP').textContent=p;$('shNo').textContent=no;
+  const btn=(a,i)=>a.main||a.second?`<button class="main ${a.second?'second':''}" data-i="${i}">${esc(a.t)}</button>`:`<button data-i="${i}"><span><b>${esc(a.t)}</b><small>${esc(a.s||'')}</small></span><em>${esc(a.tag||'')}</em></button>`;
+  const rows=acts.map((a,i)=>a.main||a.second?'':btn(a,i)).join(''),big=acts.map((a,i)=>a.main||a.second?btn(a,i):'').join('');
+  $('shActs').innerHTML=(rows?`<div class="picks">${rows}</div>`:'')+big;
+  shBack=document.activeElement;$('veil').hidden=false;$('sheet').scrollTop=0;$('shActs').querySelector('button').focus({preventScroll:true})}
+const shut=()=>{$('veil').hidden=true;shBack?.focus?.({preventScroll:true})};
+$('shActs').onclick=e=>{const b=e.target.closest('button');if(b){const a=shActs[b.dataset.i];shut();a.f()}};
+$('shNo').onclick=shut;$('veil').onclick=e=>{if(e.target.id==='veil')shut()};
+
+/* ---------- build exercises ---------- */
+function others(x,f,n){const pool=ALL.filter(y=>y.k===x.k&&y.de!==x.de&&y.en!==x.en),out=[];for(const y of[...shuf(pool.filter(y=>y.u===x.u)),...shuf(pool.filter(y=>y.u!==x.u))]){if(!out.includes(y[f]))out.push(y[f]);if(out.length===n)break}return out}
+const base=x=>({id:x.de,de:x.de,en:x.en});
+const toEn=(x,listen)=>({t:'pick',...base(x),listen,f:'en',opts:shuf([x.en,...others(x,'en',3)]),a:x.en});
+const toDe=x=>({t:'pick',...base(x),f:'de',opts:shuf([x.de,...others(x,'de',3)]),a:x.de});
+const toks=s=>s.replace(/[.,!?]/g,'').split(' ');
+const POOL=[...new Set(ALL.filter(y=>y.k==='p').flatMap(y=>toks(y.de)))];
+const build=(x,listen)=>{const a=toks(x.de),low=a.map(s=>s.toLowerCase());return{t:'build',...base(x),listen,a,tiles:shuf([...a,...shuf(POOL.filter(s=>!low.includes(s.toLowerCase()))).slice(0,3)])}};
+const blank=x=>{const a=toks(x.de);return{t:'blank',...base(x),a:a.reduce((m,s)=>s.length>m.length?s:m)}};
+const gap=x=>{const b=blank(x),n=b.a.length,o=shuf(POOL.filter(s=>s.toLowerCase()!==b.a.toLowerCase()&&!x.de.includes(s)&&(s[0]===s[0].toUpperCase())===(b.a[0]===b.a[0].toUpperCase()))).sort((p,q)=>Math.abs(p.length-n)-Math.abs(q.length-n)).slice(0,3);return{...b,t:'gap',opts:shuf([b.a,...o])}};
+const hasArt=x=>/^(der|die|das) /.test(x.de),art=x=>({t:'art',...base(x),a:x.de.slice(0,3)});
+const match=xs=>({t:'match',pairs:xs.map(x=>[x.de,x.en])});
+/* type the whole German word; another word with the same English is right too */
+const word=x=>({t:'word',...base(x),a:x.de,alt:ALL.filter(y=>y.k===x.k&&y.en===x.en).map(y=>y.de)});
+const weakest=()=>shuf([...known()]).sort((a,b)=>strength(a.de)-strength(b.de));
+/* harder exercises for stronger items */
+function byStrength(x){const s=strength(x.de),p=x.k==='p';
+  if(s<2)return pick([toEn,toDe,...(hasArt(x)&&!p?[art]:[])])(x);
+  if(s<4)return p?pick([gap,build,y=>toEn(y,true)])(x):toEn(x,true);
+  return p?pick([y=>build(y,true),blank])(x):word(x)}
+/* check-up: no choices, and bare hides the first letter and the length */
+const honest=x=>({...(x.k==='p'?pick([build,blank])(x):word(x)),bare:1});
+/* u is a unit number, or the name of a mode; then l holds what the mode needs */
+function make(u,l){
+  if(u==='review'){const d=dueItems();return shuf((d.length?d:weakest()).slice(0,15)).map(byStrength)}
+  if(u==='check')return shuf([...known()]).slice(0,12).map(honest);
+  if(u==='cards'){const d=dueItems();return[...d,...weakest().filter(x=>!d.includes(x))].slice(0,20).map(x=>({t:'card',...base(x)}))}
+  if(u==='misses')return shuf(l.map(k=>BY[k]).filter(Boolean)).map(x=>x.k==='p'?build(x):word(x));
+  if(u==='unit')return shuf([...known()].filter(x=>x.u===l)).slice(0,15).map(byStrength);
+  if(u==='hard')return shuf(slice(l.u,l.l)).map(x=>x.k==='p'?pick([build,y=>build(y,true),blank])(x):word(x));
+  const kn=[...known()],pool=kn.length?kn:slice(0,3),W=shuf(pool.filter(x=>x.k==='w')),F=shuf(pool.filter(x=>x.k==='p'));
+  if(u==='weak'){const it=shuf(Object.keys(P.weak).map(k=>BY[k]).filter(Boolean)).slice(0,8);return shuf(it.flatMap(x=>x.k==='p'?[build(x),toEn(x,true)]:[toDe(x),hasArt(x)?art(x):toEn(x,true)]))}
+  if(u==='listen')return shuf([...W.slice(0,5).map(x=>toEn(x,true)),...F.slice(0,3).map(x=>toEn(x,true)),...F.slice(3,7).map(x=>build(x,true))]);
+  if(u==='art'){const n=W.filter(hasArt);return(n.length>5?n:shuf([...n,...ALL.filter(x=>hasArt(x)&&x.k==='w'&&!n.includes(x)&&x.u<3)])).slice(0,12).map(art)}
+  if(u==='type')return F.slice(0,8).map(blank);
+  if(u==='rush'){const big=W.length>9?W:ALL.filter(x=>x.k==='w'&&x.u<2);return Array.from({length:30},()=>match(shuf(big).slice(0,4)))}
+  const it=slice(u,l);let w=it.filter(x=>x.k==='w'),p=it.filter(x=>x.k==='p');
+  if(l===3){w=shuf(w);p=shuf(p);const n=w.filter(hasArt);
+    return[match(w.slice(0,5)),toDe(w[5]),build(p[0]),toEn(w[6],true),...n.slice(0,2).map(art),build(p[1],true),blank(p[2]),toEn(p[3],true),build(p[4]),match(w.slice(7,12)),blank(p[5]),build(p[6],true),toDe(p[7])]}
+  const n=shuf(w.filter(hasArt)),old=l?U[u].w.slice(0,l*4).map(x=>BY[x[0]]):[];
+  return[{t:'new',items:w.map(x=>[x.de,x.en]),tip:l?'':U[u].tip},toEn(w[0]),toEn(w[1]),toDe(w[2]),toEn(w[3],true),...n.slice(0,2).map(art),match(shuf([...w,...shuf(old)].slice(0,5))),
+    {t:'new',items:p.map(x=>[x.de,x.en]),tip:''},toEn(p[0]),build(p[0]),build(p[1]),toEn(p[1],true),toDe(p[2]),build(p[2],true),gap(p[0]),build(p[2])]}
+
+/* ---------- run ---------- */
+let tick=0;
+function begin(u,l=0){const q=make(u,l);if(!q.length)return go('practice');pauseListen();q.flatMap(x=>x.items||x.pairs||[[x.de]]).slice(0,60).forEach(x=>fetchClip(BY[x[0]]));L={u,l,q,i:0,right:0,tried:0,combo:0,miss:{},seen:{},pairs:0,left:u==='rush'?60:0};show('lesson');H().mood('look');timer();step()}
+function timer(){clearInterval(tick);$('clock').hidden=!L.left;if(!L.left)return;$('clock').textContent=L.left;tick=setInterval(()=>{if(!L||L.u!=='rush')return clearInterval(tick);if(document.hidden)return;L.left--;$('clock').textContent=L.left;$('prog').style.width=L.left/60*100+'%';if(L.left<=0){clearInterval(tick);finish()}},1000)}
+function step(){if(L.i>=L.q.length)return finish();cur=L.q[L.i];locked=false;given=null;const rush=L.u==='rush';
+  $('prog').style.width=(rush?L.left/60:L.i/L.q.length)*100+'%';$('foot').className='';$('foot').hidden=rush||cur.t==='card';$('fb').hidden=true;$('check').textContent=cur.t==='new'?'Got it':'Check';$('check').disabled=cur.t!=='new';
+  draw();$('body').scrollTop=0;if((cur.t==='pick'&&cur.f==='en')||cur.listen||(cur.t==='card'&&!P.set.cards))speak(cur.de)}
+function ask(label,big,snd,tip){$('ask').innerHTML=`<small>${label}</small>${big?`<b class="${tip?'tip':''}">${esc(big)}</b>`:''}${snd?`<div class="snd"><button data-s="0" aria-label="Listen">${ic(I.spk)}</button><button data-s="1">Slower</button></div>`:''}`}
+$('ask').onclick=e=>{const b=e.target.closest('[data-s]');if(b&&cur)speak(cur.de,+b.dataset.s)};
+const mute=c=>c.listen?`<button class="link" data-mute>Can't listen now</button>`:'';
+function draw(){const c=cur,E=$('ex');
+  if(c.t==='new'){c.tip?ask("Harley's tip",c.tip,0,1):ask('New for you','Tap each one to hear it.',0,1);E.innerHTML=`<div class="new">${c.items.map(x=>`<button data-de="${esc(x[0])}">${ic(I.spk)}<span><b lang="de">${esc(x[0])}</b><em>${esc(x[1])}</em></span></button>`).join('')}</div>`}
+  if(c.t==='pick'){c.f==='de'?ask('How do you say this?',c.en):c.listen?ask('What did you hear?','',1):ask('What does this mean?',c.de,1);E.innerHTML=`<div class="opts">${c.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`+mute(c)}
+  if(c.t==='art'){ask('der, die or das?',c.en);E.innerHTML=`<p class="sent"><u>____</u> ${esc(c.de.slice(4))}</p><div class="opts three">${['der','die','das'].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
+  if(c.t==='build'){c.listen?ask('Build what you hear','',1):ask('Say it in German',c.en);given=[];E.innerHTML=`<div id="ans"></div><div class="tiles">${c.tiles.map((s,i)=>`<button class="tile" data-t="${i}">${esc(s)}</button>`).join('')}</div>`+mute(c)}
+  if(c.t==='gap'){ask('Pick the missing word',c.en);const i=c.de.indexOf(c.a);E.innerHTML=`<p class="sent">${esc(c.de.slice(0,i))}<u>_____</u>${esc(c.de.slice(i+c.a.length))}</p><div class="opts gaps">${c.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+  if(c.t==='card')drawCard(false);
+  if(c.t==='blank'||c.t==='word'){const w=c.t==='word',n=w&&hasArt(c)?4:0,a=w?c.de.slice(0,n):c.de.slice(0,c.de.indexOf(c.a)),m=c.a.slice(n);ask(w?'Type it in German'+(n?', with der, die or das':''):'Type the missing word',c.en);
+    E.innerHTML=`<p class="sent">${n?'___ ':esc(a)}<u>${c.bare?'_____':esc(m[0])+(m.slice(1).replace(/[^ ]/g,'_')||'_')}</u>${esc(c.de.slice(a.length+m.length))}</p><input id="typed" lang="de" aria-label="${w?'German word':'Missing word'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tap here and type the whole word"><p class="hint">No German keyboard? Add these letters:</p><div class="keys">${[...'äöüß'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`;
+    $('typed').oninput=()=>{$('check').disabled=!$('typed').value.trim()}}
+  if(c.t==='match'){L.u==='rush'?ask('60-second rush',`${L.pairs} pairs`):ask('Match the pairs','Tap one on each side.',0,1);given={left:c.pairs.length,sel:null};const A=shuf(c.pairs),B=shuf(c.pairs);
+    E.innerHTML=`<div class="pairs">${A.map((x,i)=>`<button class="opt" data-m="${esc(x[0])}" data-g>${esc(x[0])}</button><button class="opt" data-m="${esc(B[i][0])}">${esc(B[i][1])}</button>`).join('')}</div>`}}
+/* flashcards: tap to flip, then a button or a swipe */
+function drawCard(open){given={open};const en=!!P.set.cards,g=`<b lang="de">${esc(cur.de)}</b><button data-de="${esc(cur.de)}" aria-label="Listen">${ic(I.spk)}</button>`,x=`<b>${esc(cur.en)}</b>`;
+  ask(`Card ${L.i+1} of ${L.q.length}`);
+  $('ex').innerHTML=`<div id="cards"><div class="seg"><button data-front="0" aria-pressed="${!en}">German first</button><button data-front="1" aria-pressed="${en}">English first</button></div><div id="card" role="button" tabindex="0">${en?x:g}${open?'<hr>'+(en?g:x):'<small>Tap to flip</small>'}</div><div class="two"><button class="opt" data-got="0" ${open?'':'disabled'}>Not yet</button><button class="opt" data-got="1" ${open?'':'disabled'}>Got it</button></div></div>`}
+function flip(){const open=!given.open;drawCard(open);$('card').focus({preventScroll:true});if(open&&P.set.cards)speak(cur.de)}
+function gotCard(ok){grade(cur.id,ok);tone(ok?[660,880]:[330,250],.07);H().mood(ok?'happy':'sad');L.i++;step()}
+let drag=null;
+$('ex').addEventListener('pointerdown',e=>{const c=e.target.closest('#card');if(!c||e.target.closest('button')||!e.isPrimary)return;drag={c,x:e.clientX,y:e.clientY,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+$('ex').addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){const dx=e.clientX-drag.x;drag.c.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`}});
+$('ex').addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const{c,x,y}=drag,dx=e.clientX-x;drag=null;c.style.transform='';if(!L||cur?.t!=='card'||!c.isConnected)return;
+  if(Math.abs(dx)>70)given.open?gotCard(dx>0):flip();else if(Math.hypot(dx,e.clientY-y)<10)flip()});
+$('ex').addEventListener('pointercancel',()=>{if(drag)drag.c.style.transform='';drag=null});
+$('ex').addEventListener('keydown',e=>{if(e.target.id==='card'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();flip()}});
+$('ex').onclick=e=>{const b=e.target.closest('button');if(!b||!cur||!L)return;const d=b.dataset;
+  if(d.de)return void speak(d.de);if(locked)return;
+  if(d.front){P.set.cards=+d.front;save();return drawCard(false)}
+  if(d.got)return gotCard(d.got==='1');
+  if('mute'in d){cur.listen=false;$('check').disabled=true;return draw()}
+  if(d.k){const t=$('typed');t.value+=d.k;t.oninput();t.focus();return}
+  if(d.o!==undefined){given=d.o;$('ex').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));$('check').disabled=false;if(cur.f==='de')speak(given);else tone([500],.05);return}
+  if(d.t!==undefined){const i=+d.t;given=given.includes(i)?given.filter(x=>x!==i):[...given,i];tone([500],.05);$('ans').innerHTML=given.map(j=>`<button class="tile" data-t="${j}">${esc(cur.tiles[j])}</button>`).join('');
+    $('ex').querySelectorAll('.tiles .tile').forEach(x=>x.classList.toggle('used',given.includes(+x.dataset.t)));$('check').disabled=!given.length;return}
+  if(d.m!==undefined){if(b.classList.contains('gone')||b.classList.contains('ok'))return;const rush=L.u==='rush',g='g'in d,s=given.sel;if(g&&!rush)speak(d.m);
+    if(!s||('g'in s.dataset)===g){s?.classList.remove('sel');b.classList.add('sel');given.sel=b;return}
+    s.classList.remove('sel');given.sel=null;const ok=s.dataset.m===d.m;
+    for(const x of[s,b]){x.classList.add(ok?'ok':'bad');setTimeout(()=>{x.classList.remove('ok','bad');if(ok)x.classList.add('gone')},rush?200:400)}
+    if(ok){L.pairs++;tone([620,820],.07);if(rush)$('ask').querySelector('b').textContent=L.pairs+' pairs';if(!--given.left)rush?setTimeout(()=>{if(L){L.i++;step()}},260):result(true)}else{tone([260],.12);H().mood('sad')}}};
+const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase().replace(/[.,!?]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss'),plain=s=>norm(s).replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u');
+/* one graded answer; only the first one per item and round counts for memory */
+function grade(id,ok){L.tried++;L.combo=ok?L.combo+1:0;if(!L.seen[id]){L.seen[id]=1;memAnswer(id,ok)}
+  if(ok){L.right++;if(!L.miss[id]&&P.weak[id]&&--P.weak[id]<=0)delete P.weak[id]}else{L.miss[id]=1;P.weak[id]=2}save()}
+function result(ok,note){locked=true;const c=cur;
+  if(c.t!=='match'){grade(c.id,ok);if(!ok&&L.u!=='check')L.q.push(c)}
+  H().mood(ok?'happy':'sad');tone(ok?[660,880,1100]:[330,250],.1);$('foot').className=ok?'ok':'bad';$('fb').hidden=false;
+  $('fb').innerHTML=esc(ok&&L.combo&&L.combo%5===0?`${L.combo} in a row! Show-off.`:pick(ok?LINES.ok:LINES.bad))+(c.t==='match'?'':`<span>${note||''}<bdi lang="de">${esc(c.de)}</bdi><br>${esc(c.en)}</span>`);
+  $('ex').querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===c.a)x.classList.add('ok');else if(x.classList.contains('sel'))x.classList.add('bad')});
+  $('check').textContent='Continue';$('check').disabled=false;if(c.t!=='match'&&!(ok&&c.t==='pick'))speak(c.de)}
+$('check').onclick=()=>{if(!L)return;if(cur.t==='new'||locked){L.i++;return step()}
+  if(cur.t==='build')return result(given.map(i=>cur.tiles[i]).join(' ')===cur.a.join(' '));
+  if(cur.t==='blank'||cur.t==='word'){const v=$('typed').value,as=cur.alt||[cur.a];$('typed').blur();const ok=as.some(a=>norm(v)===norm(a)),near=!ok&&as.some(a=>plain(v)===plain(a));return result(ok||near,near?'Watch the dots on the vowel: ':'')}
+  result(given===cur.a)};
+function finish(){const rush=L.u==='rush',check=L.u==='check',cards=L.u==='cards',n=L.q.length,miss=check||cards?Object.keys(L.miss):[],acc=L.tried?L.right/L.tried:1,x=rush?Math.ceil(L.pairs/2):10+Math.round(acc*10),old=P.rush;if(x)earn(x);
+  if(typeof L.u==='number'){const k=L.u+'-'+L.l;P.done[k]=(P.done[k]||0)+1;P.lessonDay=day();memLearn(slice(L.u,L.l));if(acc===1)P.perfect++}if(rush)P.rush=Math.max(P.rush,L.pairs);save();
+  $('endT').textContent=rush?(L.pairs>old?'New best!':"Time's up"):typeof L.u==='number'?'Lesson complete':check?(L.right===n?'You know it.':L.right>=n*.75?'Nearly there.':"Not yet. That's what this was for."):cards?'Cards done':'Practice complete';
+  $('endN').innerHTML=nums([['+'+x,'XP'],rush?[L.pairs,'pairs']:check||cards?[L.right+'/'+n,check?'correct':'got it']:[Math.round(acc*100)+'%','correct'],[streakNow(),'day streak']]);
+  $('endMiss').hidden=$('endFix').hidden=!miss.length;$('endMiss').innerHTML=miss.map(k=>`<button class="row" data-de="${esc(k)}">${ic(I.spk)}<span><b lang="de">${esc(k)}</b><em>${esc(BY[k].en)}</em></span></button>`).join('');$('endFix').onclick=()=>begin('misses',miss);
+  const low=check&&L.right<n*.75;L=null;cur=null;show('end');document.querySelectorAll('.bit').forEach(b=>b.remove());
+  if(low){say('Now we know what to practise.');H().mood('look');return}
+  say(pick(LINES.end));H().mood('party');tone([523,659,784,1047],.13);
+  $('end').insertAdjacentHTML('beforeend',Array.from({length:26},(_,i)=>`<i class="bit" style="left:${Math.random()*100}%;background:${['#8a5cff','#c9b8ff','#f0ecf8'][i%3]};animation-delay:${Math.random()*.9}s"></i>`).join(''))}
+$('endMiss').onclick=e=>{const b=e.target.closest('[data-de]');if(b)speak(b.dataset.de)};
+$('endGo').onclick=()=>{$('end').hidden=true;go(view);if(view==='learn')$('learn').scrollTop=0};
+$('quit').onclick=()=>sheet('Leave this round?',"You'll lose the progress in it. The mistakes stay saved.",[{t:'Leave',main:1,f:()=>{clearInterval(tick);hush();go(view);say("Fine, later. I'll wait here.")}}]);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden)return shut();if(!L||!$('veil').hidden)return;if(e.key==='Enter'&&!$('check').disabled&&!$('foot').hidden&&e.target.id!=='quit'&&!e.target.closest('#ask')){e.preventDefault();$('check').click()}
+  else if(/^[1-4]$/.test(e.key)&&e.target.id!=='typed')$('ex').querySelectorAll('[data-o]')[e.key-1]?.click()});
+
+/* an update of the page must not lose a round in progress */
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,L:L&&locked?{...L,i:L.i+1}:L})); // an answered question is not asked again
+go('learn');
+const resume=d=>{if(['listen','practice','words','me'].includes(d?.view))go(d.view);if(d?.L?.q?.length){pauseListen();L=d.L;L.seen??={};show('lesson');timer();step()}};
+hot?.ready?hot.ready(resume):resume(hot?.data);
+
+/* offline: sw.js saves the files, the You screen shows how far it is. "var", because me() can run before this line */
+var offReg,offText,offTimer;
+function offline(){const el=$('offline');if(el)el.textContent=offText||'';clearTimeout(offTimer);
+  const w=offReg&&(offReg.installing||offReg.waiting||offReg.active);if(!w)return;
+  const ch=new MessageChannel(),cdn=performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/^https:/.test(u));
+  ch.port1.onmessage=({data:{done,total}})=>{ch.port1.close();offText=done>=total?'Ready offline':`Saving for offline: ${Math.floor(done/total*100)}%`;const now=$('offline');if(now)now.textContent=offText};
+  w.postMessage({ask:'state',cdn},[ch.port2]);
+  if(view==='me'&&offText!=='Ready offline')offTimer=setTimeout(offline,1500)}
+(async()=>{try{
+  if(!(location.hostname.endsWith('github.io')||location.hostname==='localhost')||!navigator.serviceWorker)throw 0;
+  offText='Saving for offline: 0%';offline();
+  if(document.readyState!=='complete')await new Promise(ok=>addEventListener('load',ok,{once:true}));
+  offReg=await navigator.serviceWorker.register('sw.js');offline();
+  await navigator.serviceWorker.ready;offline()
+}catch{offReg=null;offText='Not available here';offline()}})();
