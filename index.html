@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Harley Deutsch</title>
+<meta name="claude:search" content="A German learning app for Arabic speakers, beginner level A1, taught by Harley, a small white and purple 3D robot who talks and reacts. Short lessons with listening, word tiles, matching, articles and typing, plus XP, a daily goal, a streak and mistake review. Dark violet look. Similar in idea to gamified language course apps.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Figtree:wght@500;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{--ink:#0d0a16;--panel:#1a1429;--panel2:#251c3b;--line:#3b2e5c;--text:#f3effb;--soft:#b9add3;--vio:#8a5cff;--lav:#c9b8ff;--ok:#8be3b6;--bad:#ff9a9f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--ink);color:var(--text);font:16px/1.55 Alexandria,Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+.de{direction:ltr;unicode-bidi:isolate;font-family:Figtree,sans-serif}
+.main{min-height:54px;padding:12px 24px;border-radius:18px;background:var(--vio);color:#fff;font-weight:700;box-shadow:0 4px 0 #5a31c9;transition:transform .1s,box-shadow .1s}
+.main:active{transform:translateY(4px);box-shadow:none}
+.main:disabled{background:var(--panel2);color:#8a7fa3;box-shadow:none;cursor:default}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="home">
+<style>
+#app{min-height:100%;display:flex;flex-direction:column;max-width:640px;margin:auto}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:14px 16px 0;background:radial-gradient(60% 60% at 50% 62%,#43228c 0,#22134a 45%,transparent 82%)}
+.view3d{position:relative;width:100%;height:clamp(230px,38svh,360px)}
+.view3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
+.view3d .face{position:absolute;inset:0;margin:auto;height:70%;transition:opacity .4s}
+.live .face{opacity:0}
+.bubble{position:relative;max-width:440px;background:#f0ecf8;color:#1a1230;border-radius:20px;padding:12px 18px;text-align:center;font-weight:600}
+.bubble::after{content:"";position:absolute;bottom:-8px;left:50%;width:18px;height:18px;margin-left:-9px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.bubble small{display:block;font-size:13px;font-weight:400;color:#5d4f80}
+.bubble .big{font-size:20px;line-height:1.4}
+.bubble .snd{display:inline-flex;gap:8px;margin-top:4px}
+.bubble .snd button{min-width:48px;height:44px;border-radius:14px;background:#7446ea;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:14px}
+body:not(.home) .stage{padding-top:4px}
+.lesson .stage{flex-direction:row;gap:12px;padding-inline:16px}
+.lesson .view3d{width:120px;height:160px;flex:none;order:0}
+.lesson .bubble{order:1;flex:1;text-align:start}
+.lesson .bubble::after{bottom:auto;top:50%;left:auto;right:-7px;margin:-9px 0 0}
+@media(min-width:960px){
+ #main{padding-top:24px}
+ #app{max-width:1180px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px}
+ .stage,.lesson .stage{position:sticky;top:0;height:100vh;flex-direction:column;justify-content:center;gap:0;padding:16px}
+ .view3d,.lesson .view3d{width:100%;height:min(62vh,560px)}
+ .lesson .bubble{order:0;flex:none;text-align:center}
+ .view3d,.lesson .view3d{order:1}
+ .lesson .bubble::after{top:auto;bottom:-8px;right:auto;left:50%;margin:0 0 0 -9px}
+}
+</style>
+<div id="app">
+<section class="stage" id="stage" aria-label="هارلي">
+  <div class="bubble" id="bubble" aria-live="polite">أهلًا! أنا هارلي. يلّا نحكي ألماني.</div>
+  <div class="view3d" id="view3d">
+    <svg class="face" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 19 19 9l6 7ZM50 19 45 9l-6 7Z" fill="#f0ecf8"/><ellipse cx="32" cy="34" rx="22" ry="19" fill="#f0ecf8"/><rect x="16" y="25" width="32" height="18" rx="9" fill="#0d0a16"/><ellipse cx="25" cy="34" rx="4" ry="5" fill="#c9b8ff"/><ellipse cx="39" cy="34" rx="4" ry="5" fill="#c9b8ff"/></svg>
+  </div>
+</section>
+<main id="main">
+<style>
+#main{display:flex;flex-direction:column;flex:1}
+#home{padding:0 16px 48px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border-radius:22px;padding:14px 6px;text-align:center}
+.stats b{display:block;font:700 24px/1.2 Unbounded,sans-serif;direction:ltr}
+.stats span{font-size:13px;color:var(--soft)}
+.goal{height:10px;border-radius:9px;background:var(--panel2);margin:14px 4px 6px;overflow:hidden}
+.goal i{display:block;height:100%;width:0;border-radius:9px;background:var(--lav);transition:width .5s}
+.goalt{font-size:14px;color:var(--soft);margin:0 4px 16px}
+.go{display:grid;gap:12px}
+.go .main{width:100%}
+.ghost{min-height:50px;border-radius:18px;border:2px solid var(--line);color:var(--lav);font-weight:600}
+.unit{margin-top:34px}
+.unit h2{font-size:22px;line-height:1.25;margin:0}
+.unit p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.orbit{position:relative;height:150px;margin-top:8px}
+.orbit>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:68px;height:68px;margin:-34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--soft);box-shadow:0 5px 0 #150f22,inset 0 0 0 2px var(--line);transition:transform .1s,box-shadow .1s}
+.node:active{transform:translateY(5px);box-shadow:inset 0 0 0 2px var(--line)}
+.node.done{background:var(--lav);color:#2a1660;box-shadow:0 5px 0 #8470c4}
+.node.now{background:var(--vio);color:#fff;box-shadow:0 5px 0 #5a31c9,0 0 0 7px #8a5cff40}
+.node svg{width:28px;height:28px}
+</style>
+<div id="home">
+  <div class="stats"><div><b id="sStreak">0</b><span>أيام ورا بعض</span></div><div><b id="sXp">0</b><span>نقاط XP</span></div><div><b id="sWords">0</b><span>كلمات وجمل</span></div></div>
+  <div class="goal"><i id="goalBar"></i></div><p class="goalt" id="goalText"></p>
+  <div class="go"><button class="main" id="start">ابدأ</button><button class="ghost" id="review">راجع أغلاطي</button></div>
+  <div id="units"></div>
+</div>
+<style>
+#lesson{display:flex;flex-direction:column;flex:1;min-height:calc(100svh - 230px)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;position:sticky;top:0;background:var(--ink);z-index:3}
+.top button{width:44px;height:44px;display:grid;place-items:center;color:var(--soft)}
+.prog{flex:1;height:12px;border-radius:9px;background:var(--panel2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--vio);border-radius:9px;transition:width .4s}
+#ex{flex:1;padding:14px 16px 20px}
+.opts{display:grid;gap:10px}
+.opt{width:100%;min-height:56px;padding:12px 16px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);text-align:start;font-size:17px;font-weight:600}
+.opt.de{text-align:left;font-size:18px}
+.opt.sel{background:#33236a;box-shadow:inset 0 0 0 2px var(--vio)}
+.opt.ok{background:#1d3d34;box-shadow:inset 0 0 0 2px var(--ok)}
+.opt.bad{background:#47202d;box-shadow:inset 0 0 0 2px var(--bad)}
+.opt.gone{opacity:.28}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three .opt{text-align:center}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pairs .opt{font-size:16px;padding:10px 12px}
+.answer{min-height:116px;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;border-block:2px solid var(--line);margin-bottom:18px;direction:ltr}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr}
+.tile{min-height:46px;padding:8px 15px;border-radius:14px;background:var(--panel2);box-shadow:0 3px 0 #120c1f,inset 0 0 0 2px var(--line);font-size:18px;font-weight:700}
+.tile.used{visibility:hidden}
+.sent{font-size:22px;font-weight:700;text-align:left;margin:8px 0 18px}
+.sent u{text-decoration:none;color:var(--lav);border-bottom:3px solid}
+#typed{width:100%;height:58px;border-radius:16px;border:2px solid var(--line);background:var(--panel);padding:0 16px;font-size:20px;text-align:left}
+.keys{display:flex;gap:8px;margin-top:10px;direction:ltr}.keys button{width:50px;height:46px;border-radius:12px;background:var(--panel2);font-size:19px}
+.teach{display:grid;gap:8px}
+.teach button{display:flex;align-items:center;gap:14px;width:100%;padding:11px 14px;border-radius:16px;background:var(--panel);text-align:start}
+.teach svg{color:var(--lav)}
+.teach strong{display:block;font-size:19px;line-height:1.35;text-align:left}
+.teach button>span{flex:1;direction:ltr;text-align:left}.teach em{font-style:normal;color:var(--soft);font-size:15px;direction:rtl;unicode-bidi:isolate}
+.tip{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#33236a;font-size:15.5px}
+.link{color:var(--lav);min-height:44px;margin-top:8px;font-size:15px}
+.foot{position:sticky;bottom:0;padding:14px 16px 18px;background:var(--ink);border-top:2px solid var(--panel2)}
+.foot .main{width:100%}
+.foot p{margin:0 0 12px;font-weight:700;font-size:18px}.foot p span{display:block;font-weight:500;font-size:16px;color:var(--text);margin-top:2px}
+.foot.ok{background:#15302a}.foot.ok p{color:var(--ok)}.foot.bad{background:#3a1b27}.foot.bad p{color:var(--bad)}
+#end{padding:20px 16px;text-align:center}
+#end h1{font-size:34px;line-height:1.15;margin:4px 0 18px}
+#end .stats{margin-bottom:22px}
+#end .main{width:100%}
+</style>
+<div id="lesson" hidden>
+  <div class="top"><button id="quit" aria-label="اطلع من الدرس"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="prog"><i id="prog"></i></div></div>
+  <div id="ex"></div>
+  <div class="foot" id="foot"><p id="fb" hidden></p><button class="main" id="check">تأكيد</button></div>
+</div>
+<div id="end" hidden><h1>خلص الدرس</h1><div class="stats"><div><b id="eXp"></b><span>نقاط XP</span></div><div><b id="eAcc"></b><span>دقّة</span></div><div><b id="eStreak"></b><span>أيام ورا بعض</span></div></div><button class="main" id="endGo">كمّل</button></div>
+</main>
+</div>
+
+<script>
+{
+/* ---------- course: words (w) and phrases (p), 12 + 9 per unit; the German text is the saved id ---------- */
+const U=[
+{t:'مرحبا يا ألمانيا',s:'تحيات وتعارف',tip:'du للأصحاب، وSie للناس اللي ما بتعرفهم أو بالمحلات. إذا محتار، استعمل Sie.',
+w:[['Hallo','مرحبا'],['Guten Morgen','صباح الخير'],['Guten Tag','نهارك سعيد'],['Guten Abend','مساء الخير'],['Gute Nacht','تصبح على خير'],['Tschüss','باي'],['Auf Wiedersehen','مع السلامة (رسمي)'],['ja','آه / نعم'],['nein','لأ'],['bitte','من فضلك'],['danke','شكرًا'],['Entschuldigung','معذرة / لو سمحت']],
+p:[['Wie heißt du?','شو اسمك؟'],['Ich heiße Harley.','اسمي هارلي.'],['Freut mich!','تشرّفنا!'],['Wie geht es dir?','كيفك؟'],['Mir geht es gut.','أنا منيح.'],['Vielen Dank!','شكرًا كتير!'],['Woher kommst du?','من وين إنت؟'],['Ich wohne in Frankfurt.','أنا ساكن بفرانكفورت.'],['Ich spreche ein bisschen Deutsch.','بحكي شوي ألماني.']]},
+{t:'قهوتي لو سمحت',s:'بالكافيه',tip:'لما تطلب إشي مذكّر، der بتصير einen: der Kaffee ← einen Kaffee.',
+w:[['der Kaffee','القهوة'],['der Tee','الشاي'],['das Wasser','المي'],['die Milch','الحليب'],['der Zucker','السكر'],['das Brot','الخبز'],['der Kuchen','الكعكة'],['der Käse','الجبنة'],['das Ei','البيضة'],['der Saft','العصير'],['heiß','سخن'],['kalt','بارد']],
+p:[['Ich möchte einen Kaffee, bitte.','بدي قهوة، من فضلك.'],['Mit Milch oder ohne Milch?','مع حليب أو بدون حليب؟'],['Ohne Zucker, bitte.','بدون سكر، من فضلك.'],['Zum Mitnehmen, bitte.','تيك أواي، من فضلك.'],['Ich habe Hunger.','أنا جوعان.'],['Ich habe Durst.','أنا عطشان.'],['Was möchtest du trinken?','شو بدك تشرب؟'],['Ich trinke Wasser.','بشرب مي.'],['Der Kaffee ist heiß.','القهوة سخنة.']]},
+{t:'طاولة لشخصين',s:'بالمطعم',tip:'بألمانيا النادل غالبًا بسأل Zusammen oder getrennt? يعني بتدفعوا سوا أو كل واحد لحاله.',
+w:[['die Speisekarte','قائمة الطعام'],['die Rechnung','الحساب'],['der Tisch','الطاولة'],['das Fleisch','اللحمة'],['das Hähnchen','الدجاج'],['der Fisch','السمك'],['der Salat','السلطة'],['die Suppe','الشوربة'],['der Reis','الرز'],['die Kartoffel','البطاطا'],['lecker','زاكي'],['vegetarisch','نباتي']],
+p:[['Einen Tisch für zwei Personen, bitte.','طاولة لشخصين، من فضلك.'],['Die Speisekarte, bitte.','قائمة الطعام، من فضلك.'],['Die Rechnung, bitte.','الحساب، من فضلك.'],['Ich nehme die Suppe.','باخد الشوربة.'],['Ist das mit Fleisch?','هاد مع لحمة؟'],['Ohne Zwiebeln, bitte.','بدون بصل، من فضلك.'],['Was empfehlen Sie?','بشو بتنصحني؟'],['Das schmeckt sehr gut!','طعمه كتير طيب!'],['Zusammen oder getrennt?','سوا أو كل واحد لحاله؟']]},
+{t:'واحد، اتنين، يورو',s:'أرقام ووقت وأسعار',tip:'الآحاد قبل العشرات، زي العربي بالزبط: 25 هي fünfundzwanzig، يعني خمسة وعشرين.',
+w:[['eins','واحد'],['zwei','اتنين'],['drei','تلاتة'],['vier','أربعة'],['fünf','خمسة'],['sechs','ستة'],['sieben','سبعة'],['acht','تمانية'],['neun','تسعة'],['zehn','عشرة'],['zwanzig','عشرين'],['hundert','مية']],
+p:[['Was kostet das?','قديش هاد؟'],['Das kostet zehn Euro.','هاد بعشرة يورو.'],['Zwei Kaffee, bitte.','قهوتين، من فضلك.'],['Wie spät ist es?','قديش الساعة؟'],['Es ist drei Uhr.','الساعة تلاتة.'],['Das ist zu teuer.','هاد غالي زيادة.'],['Wie alt bist du?','قديش عمرك؟'],['Ich bin zwanzig Jahre alt.','عمري عشرين سنة.'],['Ich habe nur fünf Euro.','معي بس خمسة يورو.']]},
+{t:'كاش أو بطاقة؟',s:'بالسوبرماركت والمحلات',tip:'يوم الأحد معظم المحلات geschlossen، يعني مسكّرة. اشتري السبت!',
+w:[['der Supermarkt','السوبرماركت'],['die Kasse','الصندوق (مكان الدفع)'],['die Tüte','الكيس'],['das Geld','المصاري'],['die Karte','البطاقة'],['der Kassenbon','وصل الشراء'],['das Angebot','العرض'],['die Größe','المقاس'],['teuer','غالي'],['billig','رخيص'],['offen','مفتوح'],['geschlossen','مسكّر']],
+p:[['Wo finde ich die Milch?','وين بلاقي الحليب؟'],['Kann ich mit Karte zahlen?','بقدر أدفع بالبطاقة؟'],['Brauchen Sie eine Tüte?','بدك كيس؟ (رسمي)'],['Nur Bargeld, bitte.','كاش بس، من فضلك.'],['Den Kassenbon, bitte.','وصل الشراء، من فضلك.'],['Ich schaue nur.','بس عم بتفرّج.'],['Ich suche eine Jacke.','بدوّر على جاكيت.'],['Haben Sie das in Größe M?','في منه مقاس M؟'],['Kann ich das anprobieren?','بقدر أقيسه؟']]},
+{t:'القطار متأخر، طبعًا',s:'بمحطة القطار',tip:'اسمع كلمتين بإعلانات المحطة: Verspätung يعني تأخير، وfällt aus يعني ملغي.',
+w:[['der Bahnhof','محطة القطار'],['der Zug','القطار'],['der Bus','الباص'],['die Haltestelle','الموقف'],['das Gleis','الرصيف (السكة)'],['die Fahrkarte','التذكرة'],['die Verspätung','التأخير'],['der Ausgang','المخرج'],['der Eingang','المدخل'],['abfahren','ينطلق'],['umsteigen','يبدّل قطار'],['pünktlich','عالوقت']],
+p:[['Wo ist der Bahnhof?','وين محطة القطار؟'],['Eine Fahrkarte nach Frankfurt, bitte.','تذكرة لفرانكفورت، من فضلك.'],['Wann fährt der Zug?','إيمتى بمشي القطار؟'],['Von welchem Gleis fährt der Zug?','من أي رصيف بمشي القطار؟'],['Der Zug hat Verspätung.','القطار متأخر.'],['Der Zug fällt aus.','القطار ملغي.'],['Muss ich umsteigen?','لازم أبدّل قطار؟'],['Ist dieser Platz frei?','هاد المحل فاضي؟'],['Fährt dieser Bus nach Dieburg?','هاد الباص بروح على ديبورغ؟']]},
+{t:'أنا ضايع',s:'اتجاهات وأماكن',tip:'nach links يعني لليسار، بس links لحالها يعني عاليسار.',
+w:[['links','يسار'],['rechts','يمين'],['geradeaus','دغري'],['hier','هون'],['dort','هناك'],['nah','قريب'],['weit','بعيد'],['die Straße','الشارع'],['die Ampel','الإشارة الضوئية'],['die Brücke','الجسر'],['die Apotheke','الصيدلية'],['die Toilette','التواليت']],
+p:[['Wo ist die Toilette?','وين التواليت؟'],['Gehen Sie geradeaus.','امشي دغري. (رسمي)'],['Dann nach links.','بعدين لليسار.'],['Ist es weit von hier?','بعيد من هون؟'],['Es ist ganz nah.','كتير قريب.'],['An der Ampel rechts.','عند الإشارة عاليمين.'],['Ich suche die Apotheke.','بدوّر على الصيدلية.'],['Ich habe mich verlaufen.','أنا ضايع.'],['Können Sie mir helfen?','بتقدر تساعدني؟ (رسمي)']]},
+{t:'احكي أبطأ شوي',s:'حكي يومي',tip:'الفعل بالجملة العادية دايمًا بالمكان التاني: Heute lerne ich Deutsch.',
+w:[['gehen','يروح'],['kommen','ييجي'],['machen','يعمل'],['lernen','يتعلّم'],['arbeiten','يشتغل'],['schlafen','ينام'],['verstehen','يفهم'],['immer','دايمًا'],['heute','اليوم'],['morgen','بكرا'],['gestern','مبارح'],['jetzt','هلق']],
+p:[['Ich verstehe nicht.','ما بفهم.'],['Langsamer, bitte.','أبطأ، من فضلك.'],['Können Sie das wiederholen?','بتقدر تعيد هاد؟ (رسمي)'],['Ich lerne Deutsch.','بتعلّم ألماني.'],['Was machst du heute?','شو بتعمل اليوم؟'],['Ich muss arbeiten.','لازم أشتغل.'],['Wir gehen nach Hause.','رايحين عالبيت.'],['Bis morgen!','لبكرا!'],['Wie sagt man das auf Deutsch?','كيف بقولوا هاد بالألماني؟']]},
+{t:'البيت بيتك',s:'شقة وعيلة',tip:'لما تشوف إعلان شقة: Kaltmiete بدون المصاريف، وWarmmiete مع المصاريف.',
+w:[['die Wohnung','الشقة'],['das Zimmer','الغرفة'],['die Küche','المطبخ'],['das Bad','الحمّام'],['der Schlüssel','المفتاح'],['die Miete','الإيجار'],['die Mutter','الأم'],['der Vater','الأب'],['der Bruder','الأخ'],['die Schwester','الأخت'],['der Freund','الصديق'],['der Nachbar','الجار']],
+p:[['Wo ist der Schlüssel?','وين المفتاح؟'],['Die Wohnung ist klein.','الشقة صغيرة.'],['Wie hoch ist die Miete?','قديش الإيجار؟'],['Das ist mein Bruder.','هاد أخوي.'],['Ich habe eine Schwester.','عندي أخت.'],['Ich wohne allein.','ساكن لحالي.'],['Mein Freund wohnt in Berlin.','صاحبي ساكن ببرلين.'],['Meine Mutter kocht gern.','إمي بتحب تطبخ.'],['Die Heizung funktioniert nicht.','التدفئة ما بتشتغل.']]},
+{t:'عندي سؤال',s:'بالجامعة',tip:'studieren بس للجامعة. إذا قصدك عم تحضّر لامتحان، قول lernen.',
+w:[['die Universität','الجامعة'],['der Professor','البروفيسور'],['der Unterricht','الحصة'],['die Prüfung','الامتحان'],['das Projekt','المشروع'],['der Computer','الكمبيوتر'],['die Aufgabe','الواجب'],['die Gruppe','المجموعة'],['die Pause','الاستراحة'],['das Buch','الكتاب'],['schwierig','صعب'],['einfach','سهل']],
+p:[['Ich habe eine Frage.','عندي سؤال.'],['Ich studiere in Dieburg.','بدرس بديبورغ.'],['Wo ist der Raum?','وين القاعة؟'],['Wann ist die Prüfung?','إيمتى الامتحان؟'],['Die Aufgabe ist schwierig.','الواجب صعب.'],['Können Sie das erklären?','بتقدر تشرح هاد؟ (رسمي)'],['Wir arbeiten zusammen.','منشتغل سوا.'],['Das Projekt ist fertig.','المشروع جاهز.'],['Ich bin heute krank.','أنا مريض اليوم.']]}];
+
+const LINES={
+hi:['رجعت! كنت رح أبعتلك إشعار دراماتيكي.','يلّا، درس صغير وبتركك بحالك.','جاهزة. إنت جاهز؟','خمس دقايق ألماني. قهوتك بتستنى.'],
+ok:['صح! شايف؟ سهلة.','ممتاز. كنت رح أساعدك، بس ما احتجت.','بالزبط هيك!','أوكي، هاي أبهرتني.','صح. بحكي لـ Claude عنك.'],
+bad:['قريب… بس لأ.','ولا يهمك، برجّعلك ياها بعد شوي.','الألمان كمان بغلطوا فيها. تقريبًا.','هاي بدها مرة تانية.'],
+poke:['هي! بتدغدغ.','طيب طيب، صحيت.','كمان مرة؟ ماشي.','بحكي لـ Claude عليك.','قلة ذوق. عيدها.'],
+end:['خلصنا! رسميًا إنت أشطر من مبارح.','Sehr gut! يعني كتير منيح. وأنا ما بجامل.','درس كامل بدون ما يوقفك حدا.']};
+
+const $=id=>document.getElementById(id),pick=a=>a[Math.random()*a.length|0];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const SPK='<path d="M4 9.5v5h3.5L12 19V5L7.500 9.500ZM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>';
+const ICONS=['<path d="M5 5h14v10H11l-5 4v-4H5Z"/>','<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4ZM17 14h3v5h-3Z"/>','<path d="M5 19l1-4L16 5l3 3L9 18Z"/>','<path d="M12 4l2.400 5 5.600.800-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.600-.800Z"/>'];
+const ALL=U.flatMap((u,i)=>[...u.w.map(x=>({de:x[0],ar:x[1],k:'w',u:i})),...u.p.map(x=>({de:x[0],ar:x[1],k:'p',u:i}))]);
+const BY=Object.fromEntries(ALL.map(x=>[x.de,x]));
+const H=()=>window.harley||{mood(){},talk(){}};
+
+/* ---------- progress ---------- */
+const GOAL=30,KEY='harley-deutsch';
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let P={xp:0,streak:0,last:'',today:0,done:{},weak:{}};
+const num=v=>Math.max(0,Math.floor(Number(v))||0);
+function merge(r){if(!r||typeof r!=='object')return;
+  const newer=String(r.last||'')>P.last||(r.last===P.last&&num(r.xp)>P.xp);
+  if(newer){P.last=/^\d{4}-\d\d-\d\d$/.test(r.last)?r.last:'';P.streak=num(r.streak);P.today=num(r.today);P.weak={};for(const k in r.weak||{})if(BY[k])P.weak[k]=num(r.weak[k])}
+  P.xp=Math.max(P.xp,num(r.xp));
+  for(const k in r.done||{})if(/^\d+-\d$/.test(k))P.done[k]=Math.max(P.done[k]||0,num(r.done[k]))}
+try{merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+let ref=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}
+  if(ref)ref.set(JSON.parse(JSON.stringify(P))).catch(()=>{})}
+(async()=>{try{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress');const s=await d.get();
+  if(s.metadata?.fromCache)return;
+  const had=P.xp;if(s.exists)merge(s.data());ref=d;if(had)save();if(!L)home()}catch(e){}})();
+const streakNow=()=>P.last===day()||P.last===day(-1)?P.streak:0;
+const todayXp=()=>P.last===day()?P.today:0;
+function earn(x){const t=day();if(P.last!==t){P.streak=P.last===day(-1)?P.streak+1:1;P.today=0;P.last=t}P.today+=x;P.xp+=x}
+
+/* ---------- voice and sounds ---------- */
+let tts=null,said=0;
+try{window.claude?.use?.('tts').then(t=>tts=t).catch(()=>{})}catch(e){}
+async function speak(text,rate=.9){const me=++said;H().talk(true);const off=()=>{if(me===said)H().talk(false)};
+  if(tts){try{await tts.speak(text,{language:'de',rate:Math.max(.7,rate)});return off()}catch(e){if(me!==said||['superseded','viewer_stopped','interrupted'].includes(e?.code))return off();}}
+  try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate;const v=s.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=off;s.speak(u);setTimeout(off,6000)}catch(e){off()}}
+let ac;
+function tone(fs,len=.12){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();let t=ac.currentTime;
+  for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.2,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.06);t+=len*.8}}catch(e){}}
+
+/* ---------- home ---------- */
+const say=t=>{$('bubble').textContent=t};
+function next(){for(let u=0;u<U.length;u++)for(let l=0;l<4;l++)if(!P.done[u+'-'+l])return[u,l];return[0,3]}
+function show(v){for(const id of['home','lesson','end'])$(id).hidden=id!==v;document.body.className=v;scrollTo(0,0)}
+function home(line){L=null;show('home');const[nu,nl]=next(),started=P.xp>0;
+  $('sStreak').textContent=streakNow();$('sXp').textContent=P.xp;
+  const known=new Set();for(const k in P.done){const[u,l]=k.split('-').map(Number);if(U[u])slice(u,l).forEach(x=>known.add(x.de))}
+  $('sWords').textContent=known.size;
+  const t=todayXp();$('goalBar').style.width=Math.min(100,t/GOAL*100)+'%';
+  $('goalText').textContent=t>=GOAL?`هدف اليوم خلص: ${t} نقطة. كمّل قد ما بدك.`:`هدف اليوم: ${t} من ${GOAL} نقطة`;
+  $('start').textContent=(started?'كمّل: ':'ابدأ: ')+U[nu].t;
+  const w=Object.keys(P.weak).length;$('review').hidden=!w;$('review').textContent=`راجع أغلاطي (${w})`;
+  const X=[88,63,37,12],Y=[58,96,52,92];
+  $('units').innerHTML=U.map((u,i)=>`<section class="unit"><h2>${u.t}</h2><p>${u.s}</p><div class="orbit"><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true"><path d="M${X[0]} ${Y[0]}C76 ${Y[0]} 76 ${Y[1]} ${X[1]} ${Y[1]}S50 ${Y[2]} ${X[2]} ${Y[2]} 25 ${Y[3]} ${X[3]} ${Y[3]}" fill="none" stroke="#3b2e5c" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${ICONS.map((d,l)=>`<button class="node ${P.done[i+'-'+l]?'done':i===nu&&l===nl?'now':''}" style="left:${X[l]}%;top:${Y[l]}px" data-u="${i}" data-l="${l}" aria-label="${u.t}، درس ${l+1}${P.done[i+'-'+l]?'، خلصان':''}">${ic(P.done[i+'-'+l]?'<path d="M5 12.500l4.500 4.500L19 7.500"/>':d)}</button>`).join('')}</div></section>`).join('');
+  say(line||(started?pick(LINES.hi):'أهلًا! أنا هارلي. يلّا نحكي ألماني.'))}
+$('units').onclick=e=>{const b=e.target.closest('.node');if(b)begin(+b.dataset.u,+b.dataset.l)};
+$('start').onclick=()=>begin(...next());
+$('review').onclick=()=>begin(-1,0);
+$('view3d').onclick=()=>{H().mood('poke');tone([620,840,700],.08);if(!L)say(pick(LINES.poke))};
+
+/* ---------- build a lesson ---------- */
+let L=null,cur=null,locked=false,given=null;
+function slice(u,l){const o=x=>BY[x[0]];return l<3?[...U[u].w.slice(l*4,l*4+4).map(o),...U[u].p.slice(l*3,l*3+3).map(o)]:[...U[u].w,...U[u].p].map(o)}
+function others(x,f,n){const pool=ALL.filter(y=>y.k===x.k&&y.de!==x.de&&y.ar!==x.ar);const near=shuf(pool.filter(y=>y.u===x.u)),far=shuf(pool.filter(y=>y.u!==x.u));const out=[];for(const y of[...near,...far]){if(!out.includes(y[f])&&y[f]!==x[f])out.push(y[f]);if(out.length===n)break}return out}
+const toAr=(x,listen)=>({t:'pick',id:x.de,de:x.de,ar:x.ar,listen,f:'ar',opts:shuf([x.ar,...others(x,'ar',3)]),a:x.ar});
+const toDe=x=>({t:'pick',id:x.de,de:x.de,ar:x.ar,f:'de',opts:shuf([x.de,...others(x,'de',3)]),a:x.de});
+const toks=s=>s.replace(/[.,!?]/g,'').split(' ');
+const build=(x,listen)=>{const a=toks(x.de),low=a.map(s=>s.toLowerCase());const extra=shuf([...new Set(ALL.filter(y=>y.k==='p').flatMap(y=>toks(y.de)))].filter(s=>!low.includes(s.toLowerCase()))).slice(0,3);return{t:'build',id:x.de,de:x.de,ar:x.ar,listen,a,tiles:shuf([...a,...extra])}};
+const blank=x=>{const a=toks(x.de);let i=0;a.forEach((s,j)=>{if(s.length>a[i].length)i=j});return{t:'blank',id:x.de,de:x.de,ar:x.ar,a:a[i]}};
+const art=x=>({t:'art',id:x.de,de:x.de,ar:x.ar,a:x.de.slice(0,3)});
+const match=xs=>({t:'match',pairs:xs.map(x=>[x.de,x.ar])});
+const hasArt=x=>/^(der|die|das) /.test(x.de);
+function make(u,l){
+  if(u<0){const it=shuf(Object.keys(P.weak).map(k=>BY[k]).filter(Boolean)).slice(0,8);
+    return shuf(it.flatMap(x=>x.k==='p'?[build(x),toAr(x,true)]:[toDe(x),hasArt(x)?art(x):toAr(x,true)]))}
+  const it=slice(u,l);let w=it.filter(x=>x.k==='w'),p=it.filter(x=>x.k==='p');
+  if(l===3){w=shuf(w);p=shuf(p);const n=w.filter(hasArt);
+    return[match(w.slice(0,5)),toDe(w[5]),build(p[0]),toAr(w[6],true),...n.slice(0,2).map(art),build(p[1],true),blank(p[2]),toAr(p[3],true),build(p[4]),match(w.slice(7,12)),blank(p[5]),build(p[6],true),toDe(p[7])]}
+  const n=shuf(w.filter(hasArt)),old=l?U[u].w.slice(0,l*4).map(x=>BY[x[0]]):[];
+  return[{t:'teach',items:w.map(x=>[x.de,x.ar]),tip:l?'':U[u].tip},toAr(w[0]),toAr(w[1]),toDe(w[2]),toAr(w[3],true),...n.slice(0,2).map(art),match(shuf([...w,...shuf(old)].slice(0,5))),
+    {t:'teach',items:p.map(x=>[x.de,x.ar]),tip:''},toAr(p[0]),build(p[0]),build(p[1]),toAr(p[1],true),toDe(p[2]),build(p[2],true),blank(p[0]),build(p[2])]}
+
+/* ---------- run a lesson ---------- */
+function begin(u,l){const q=make(u,l);if(!q.length)return home();L={u,l,q,i:0,n:q.length,right:0,tried:0,miss:{}};show('lesson');H().mood('look');step()}
+function step(){if(L.i>=L.q.length)return finish();cur=L.q[L.i];locked=false;given=null;
+  $('prog').style.width=L.i/L.q.length*100+'%';$('foot').className='foot';$('fb').hidden=true;$('check').textContent=cur.t==='teach'?'فهمت':'تأكيد';$('check').disabled=cur.t!=='teach';
+  draw();const auto=cur.t!=='match'&&cur.t!=='teach'&&(cur.listen||(cur.t==='pick'&&cur.f==='ar'));if(auto)speak(cur.de);
+  if(cur.t!=='blank')scrollTo(0,0)}
+const sndBtns=`<div class="snd"><button data-s="1" aria-label="اسمع">${ic(SPK)}</button><button data-s="0">أبطأ</button></div>`;
+function ask(label,big,de,snd){$('bubble').innerHTML=`<small>${label}</small>${big?`<div class="big ${de?'de':''}">${esc(big)}</div>`:''}${snd?sndBtns:''}`}
+$('bubble').onclick=e=>{const b=e.target.closest('[data-s]');if(b&&cur)speak(cur.de,+b.dataset.s?.9:.6)};
+function draw(){const c=cur,E=$('ex');
+  if(c.t==='teach'){ask(c.tip?'نصيحة هارلي':'جديد',c.tip||'اكبس واسمع كل وحدة.');$('bubble').querySelector('.big').style.fontSize='16px';E.innerHTML=`<div class="teach">${c.items.map(x=>`<button data-de="${esc(x[0])}">${ic(SPK)}<span><strong class="de">${esc(x[0])}</strong><em>${esc(x[1])}</em></span></button>`).join('')}</div>`;return}
+  if(c.t==='pick'){if(c.f==='de')ask('كيف بتقولها بالألماني؟',c.ar);else if(c.listen)ask('شو سمعت؟','',0,1);else ask('شو يعني؟',c.de,1,1);
+    E.innerHTML=`<div class="opts">${c.opts.map(o=>`<button class="opt ${c.f==='de'?'de':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`+(c.listen?'<button class="link" data-mute>ما بقدر أسمع هلق</button>':'');return}
+  if(c.t==='art'){ask('der أو die أو das؟',c.ar);E.innerHTML=`<p class="sent de"><u>&nbsp;___&nbsp;</u> ${esc(c.de.slice(4))}</p><div class="opts three" dir="ltr">${['der','die','das'].map(o=>`<button class="opt de" data-o="${o}">${o}</button>`).join('')}</div>`;return}
+  if(c.t==='build'){c.listen?ask('رتّب اللي سمعته','',0,1):ask('ترجمها للألماني',c.ar);given=[];
+    E.innerHTML=`<div class="answer" id="ans"></div><div class="tiles">${c.tiles.map((s,i)=>`<button class="tile de" data-t="${i}">${esc(s)}</button>`).join('')}</div>`+(c.listen?'<button class="link" data-mute>ما بقدر أسمع هلق</button>':'');return}
+  if(c.t==='blank'){ask('اكتب الكلمة الناقصة',c.ar);const[a,b]=c.de.split(c.a);
+    E.innerHTML=`<p class="sent de">${esc(a)}<u>${'_'.repeat(Math.min(9,c.a.length))}</u>${esc(c.de.slice(a.length+c.a.length))}</p><input id="typed" class="de" lang="de" aria-label="الكلمة الناقصة" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="keys">${[...'äöüß'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`;
+    $('typed').oninput=()=>{$('check').disabled=!$('typed').value.trim()};return}
+  if(c.t==='match'){ask('وصّل كل كلمة بمعناها','');given={left:c.pairs.length,sel:null,bad:0};const A=shuf(c.pairs),B=shuf(c.pairs);
+    E.innerHTML=`<div class="pairs">${A.map((x,i)=>`<button class="opt" data-m="${esc(B[i][0])}">${esc(B[i][1])}</button><button class="opt de" data-m="${esc(x[0])}" data-g>${esc(x[0])}</button>`).join('')}</div>`}}
+$('ex').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;
+  if(b.dataset.de)return void speak(b.dataset.de);
+  if(locked)return;
+  if('mute'in b.dataset){cur.listen=false;if(cur.t==='pick'&&cur.f==='ar'){}$('check').disabled=true;draw();return}
+  if(b.dataset.k){const t=$('typed');t.value+=b.dataset.k;t.oninput();t.focus();return}
+  if(b.dataset.o!==undefined){given=b.dataset.o;$('ex').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));$('check').disabled=false;if(cur.f==='de')speak(given);return}
+  if(b.dataset.t!==undefined){const i=+b.dataset.t;given=given.includes(i)?given.filter(x=>x!==i):[...given,i];if(given.includes(i))tone([500],.05);
+    $('ans').innerHTML=given.map(j=>`<button class="tile de" data-t="${j}">${esc(cur.tiles[j])}</button>`).join('');
+    $('ex').querySelectorAll('.tiles .tile').forEach(x=>x.classList.toggle('used',given.includes(+x.dataset.t)));$('check').disabled=!given.length;return}
+  if(b.dataset.m!==undefined){if(b.classList.contains('gone'))return;const g='g'in b.dataset;if(g)speak(b.dataset.m);const s=given.sel;
+    if(!s||('g'in s.dataset)===g){s?.classList.remove('sel');b.classList.add('sel');given.sel=b;return}
+    s.classList.remove('sel');given.sel=null;const ok=s.dataset.m===b.dataset.m;
+    for(const x of[s,b]){x.classList.add(ok?'ok':'bad');setTimeout(()=>{x.classList.remove('ok','bad');if(ok)x.classList.add('gone')},420)}
+    if(ok){tone([620,820],.07);if(!--given.left)result(true)}else{given.bad++;tone([260],.12);H().mood('sad')}}};
+const norm=s=>s.trim().toLowerCase().replace(/[.,!?]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+const plain=s=>norm(s).replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u');
+function result(ok,note){locked=true;const c=cur;
+  if(c.t!=='match'){L.tried++;if(ok)L.right++;
+    if(ok){if(!L.miss[c.id]&&P.weak[c.id]&&--P.weak[c.id]<=0)delete P.weak[c.id]}
+    else{L.miss[c.id]=1;P.weak[c.id]=2;L.q.push(c)}save()}
+  H().mood(ok?'happy':'sad');tone(ok?[660,880,1100]:[330,250],.1);
+  $('foot').className='foot '+(ok?'ok':'bad');$('fb').hidden=false;
+  $('fb').innerHTML=esc(pick(ok?LINES.ok:LINES.bad))+(c.t==='match'?'':`<span>${note||''}<bdi class="de">${esc(c.de)}</bdi><br>${esc(c.ar)}</span>`);
+  $('ex').querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===c.a)x.classList.add('ok');else if(x.classList.contains('sel'))x.classList.add('bad')});
+  $('check').textContent='كمّل';$('check').disabled=false;
+  if(c.t!=='match'&&!(ok&&(c.f==='ar'||c.f==='de')))speak(c.de)}
+$('check').onclick=()=>{if(!L)return;if(cur.t==='teach'||locked){L.i++;return step()}
+  if(cur.t==='build')return result(given.map(i=>cur.tiles[i]).join(' ')===cur.a.join(' '));
+  if(cur.t==='blank'){const v=$('typed').value;$('typed').blur();const ok=norm(v)===norm(cur.a),near=!ok&&plain(v)===plain(cur.a);return result(ok||near,near?'انتبه للنقط فوق الحرف: ':'')}
+  result(given===cur.a)};
+function finish(){const acc=L.tried?L.right/L.tried:1,x=10+Math.round(acc*10);earn(x);if(L.u>=0){const k=L.u+'-'+L.l;P.done[k]=(P.done[k]||0)+1}save();
+  $('eXp').textContent='+'+x;$('eAcc').textContent=Math.round(acc*100)+'%';$('eStreak').textContent=P.streak;L=null;cur=null;show('end');say(pick(LINES.end));H().mood('party');tone([523,659,784,1047],.13)}
+$('endGo').onclick=()=>home();
+$('quit').onclick=()=>{said++;try{tts?.stop();speechSynthesis.cancel()}catch(e){}H().talk(false);home('ماشي، بنكمّل بعدين. بستناك.')};
+addEventListener('keydown',e=>{if(!L)return;if(e.key==='Enter'&&!$('check').disabled&&(e.target===document.body||e.target.id==='typed'||e.target.closest('#ex'))){e.preventDefault();$('check').click()}
+  else if(/^[1-4]$/.test(e.key)&&e.target.id!=='typed')$('ex').querySelectorAll('[data-o]')[e.key-1]?.click()});
+
+/* a republish must not lose a lesson in progress */
+const hot=window.claude?.hot;hot?.snapshot?.(()=>L?{L}:{});
+home();
+const resume=d=>{if(d?.L?.q?.length){L=d.L;show('lesson');step()}};
+hot?.ready?hot.ready(resume):resume(hot?.data);
+}
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+/* Harley's own 3D model and motion, from the Harley website */
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const box=document.getElementById('view3d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(R),.04).texture;
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2.5,3,4);
+const rim=new THREE.DirectionalLight(0xb59bff,2.4);rim.position.set(-3,1.5,-3);
+scene.add(key,rim,new THREE.HemisphereLight(0xd9ccff,0x1a1030,.5));
+const rig=new THREE.Group(),body=new THREE.Group(),parts={};rig.add(body);scene.add(rig);
+let talking=false,mood='',mt=0,sq=0,sv=0,wave=0,both=0,spin=0,bt=2,bl=0,mouth=0,squint=0,droop=0;const look={x:0,y:0};
+window.harley={talk(v){talking=v},mood(m){mood=m;mt=0;
+  if(m==='poke'){sv-=5.5;wave=1;bl=1}
+  if(m==='happy'){sv-=4;both=.8}
+  if(m==='party'){sv-=5;both=1.8;if(!calm)spin=Math.PI*2}
+  if(m==='look')wave=1}};
+window.createImageBitmap=undefined; /* loads the textures as <img> blobs, which the page's security policy allows */
+new GLTFLoader().load('harley.glb',g=>{const root=g.scene;
+  root.traverse(o=>{if(o.name)parts[o.name]=o;if(!o.isMesh)return;const n=o.material.name;
+    if(n==='CuteHarley_Mat'){o.material.roughness=.34;o.material.envMapIntensity=1.1}
+    else if(n==='Harley_Purple')o.material=new THREE.MeshStandardMaterial({color:0x5b24c4,emissive:0x7a3cff,emissiveIntensity:/Ear|Core|Mouth/.test(o.name)?1.6:.4,roughness:.3})});
+  const flat=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(r,g,b,THREE.SRGBColorSpace),toneMapped:false});
+  for(const s of['L','R'])for(const[p,m]of[['',flat(.72,.62,1)],['_Iris',flat(.84,.79,1)],['_Shine',flat(1,1,1)]]){const o=parts['Eye'+s+p];if(o){o.material=m;o.userData.b=o.position.clone()}}
+  for(const p of['ArmL','ArmR'])if(parts[p])parts[p].userData.r=parts[p].rotation.y;
+  const bb=new THREE.Box3().setFromObject(root),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3()),k=1.7/sz.y;
+  root.scale.multiplyScalar(k);root.position.sub(c.multiplyScalar(k));body.add(root);box.append(canvas);box.classList.add('live');wave=1;fit();loop()},undefined,()=>{});
+function fit(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.position.z=3.7*Math.max(1,.74/cam.aspect);cam.updateProjectionMatrix();R.render(scene,cam)}
+const sizeRO=new ResizeObserver(fit);sizeRO.observe(box);
+addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();look.x=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/300));look.y=Math.max(-1,Math.min(1,-(e.clientY-r.top-r.height/2)/300))},{passive:true});
+addEventListener('pointerdown',e=>{const r=box.getBoundingClientRect();look.x=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/300));look.y=Math.max(-1,Math.min(1,-(e.clientY-r.top-r.height/2)/300))},{passive:true});
+let seen=true;const viewIO=new IntersectionObserver(e=>{seen=e[0].isIntersecting});viewIO.observe(box);
+const clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;if(!seen||document.hidden)return;
+  const k=1-Math.pow(.0016,dt);mt+=dt;
+  const sad=mood==='sad'&&mt<2.2,joy=(mood==='happy'||mood==='party')&&mt<1.8;
+  squint+=((joy?.5:sad?.35:0)-squint)*k;droop+=((sad?1:0)-droop)*k;
+  spin*=Math.pow(.02,dt);
+  rig.rotation.y+=(look.x*.35-rig.rotation.y)*k;rig.rotation.x+=((-look.y*.16+droop*.22)-rig.rotation.x)*k;
+  sv+=(-sq*60-sv*7)*dt;sq+=sv*dt;
+  body.rotation.y=spin;body.position.y=(calm?0:Math.sin(t*1.6)*.035)+(calm?0:Math.max(0,sq)*.18)-droop*.04;body.rotation.z=calm?0:Math.sin(t*.9)*.025+droop*.1;
+  body.scale.set(1-sq*.1,1+sq*.14,1-sq*.1);
+  bt-=dt;if(bt<0){bl=1;bt=2.5+Math.random()*3}bl=Math.max(0,bl-dt*7);
+  const lid=(1-Math.sin(Math.min(1,bl)*Math.PI)*.92)*(1-squint);
+  for(const s of['L','R'])for(const p of['','_Iris','_Shine']){const o=parts['Eye'+s+p];if(!o)continue;o.scale.z=lid;if(p){const b=o.userData.b;o.position.x+=(b.x+look.x*.55-o.position.x)*k;o.position.z+=(b.z-look.y*.45-o.position.z)*k}}
+  mouth+=((talking?1.2+Math.abs(Math.sin(t*13))*2:joy?1.5:1)-mouth)*Math.min(1,dt*22);if(parts.Mouth)parts.Mouth.scale.z=mouth;
+  wave=Math.max(0,wave-dt*.9);both=Math.max(0,both-dt*.8);const f=Math.sin(t*14)*.35;
+  if(parts.ArmL)parts.ArmL.rotation.y=parts.ArmL.userData.r+f*Math.min(1,wave+both);
+  if(parts.ArmR)parts.ArmR.rotation.y=parts.ArmR.userData.r-f*Math.min(1,both)-Math.sin(t*1.6+1)*.05;
+  for(const n of['EarLightL','EarLightR','Core'])if(parts[n])parts[n].material.emissiveIntensity=1.3+Math.sin(t*2.2)*.4+(talking?.8:0)+both;
+  R.render(scene,cam)}
+</script>
+</body>
+</html>
