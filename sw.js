@@ -2,7 +2,7 @@
    served cache first. Page files update by themselves; add new ones to PAGES. */
 const VERSION='1';
 const PREFIX='harley-v3-',CACHE=PREFIX+VERSION; // other sites on the same github.io address keep their own caches
-const PAGES=['./','index.html','app.css','course.js','store.js','audio.js','dialogues.js','listen.js','listen-ui.js','app.js','harley.js'];
+const PAGES=['./','index.html','app.css','course.js','dialogue-data.js','store.js','audio.js','dialogues.js','listen.js','listen-ui.js','app.js','harley.js'];
 const VOICE=['extra',...Array.from({length:10},(_,i)=>'unit-'+i),...Array.from({length:10},(_,i)=>'en-'+i)].map(n=>`voice/${n}.json`);
 const MODEL=['harley.glb'],ICONS=['apple-touch-icon.png','harley-icon.png'];
 const FONTS=['fonts.googleapis.com','fonts.gstatic.com'],CDN=['cdn.jsdelivr.net',...FONTS];

@@ -17,7 +17,7 @@ const{listen,openListen,pauseListen,listenOpen,miniSync}=(()=>{
   function sources(){
     const kn=known();
     if(!kn.size)return[{k:'all',t:'Preview: '+U[0].t,items:slice(0,0)}];
-    return[{k:'all',t:"Everything I've learned",items:ALL.filter(x=>kn.has(x))},{k:'due',t:'Due today',items:dueItems()},{k:'weak',t:'The ones I miss',items:Object.keys(P.weak).map(k=>BY[k]).filter(Boolean)},
+    return[{k:'all',t:"Everything I've learned",items:ALL.filter(x=>kn.has(x))},{k:'due',t:'Due today',items:dueItems().filter(x=>x.u>=0)},{k:'weak',t:'The ones I miss',items:Object.keys(P.weak).map(k=>BY[k]).filter(x=>x?.u>=0).filter(Boolean)},
       ...U.map((u,i)=>({k:'u'+i,t:u.t,items:ALL.filter(x=>x.u===i&&kn.has(x))})).filter(s=>s.items.length)]}
   /* more than one playlist holds: due and missed items first, then the weakest */
   function urgent(l){
