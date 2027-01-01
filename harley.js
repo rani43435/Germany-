@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const box=document.getElementById('view3d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* no WebGL, no throw: the flat face in the markup stays instead */
+let webglOk=false;try{const probe=document.createElement('canvas');
+  webglOk=!!(probe.getContext('webgl2')||probe.getContext('webgl'))}catch(e){}
+if(webglOk){
 const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;
@@ -52,3 +56,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   if(parts.ArmR)parts.ArmR.rotation.y=parts.ArmR.userData.r-f*Math.min(1,both)-Math.sin(t*1.6+1)*.05;
   for(const n of['EarLightL','EarLightR','Core'])if(parts[n])parts[n].material.emissiveIntensity=1.3+Math.sin(t*2.2)*.4+(talking?.8:0)+both;
   R.render(scene,cam)}
+}

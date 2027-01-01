@@ -68,9 +68,9 @@ const{listen,openListen,pauseListen,listenOpen,miniSync}=(()=>{
     if(s.part==='de')return'German';if(s.part==='en')return'English';
     return s.revealed?'Pause':s.part==='chime'?'Here it comes':'Your turn'}
   function fill(t,max){$('lsSeek').style.setProperty('--p',(max?t/max*100:0)+'%');text('lsTime',clock(t));attr($('lsSeek'),'aria-valuetext',clock(t)+' of '+clock(max))}
-  function list(s){ // once per playlist; in "Test me" the German stays a secret
+  function list(s){ // the whole playlist, tap any item to jump; in "Test me" unheard German stays blurred
     drawn=s.items;at=-2;
-    $('lsList').innerHTML=s.items.map((x,i)=>`<button class="row" data-i="${i}"><span>${s.opts.how==='test'?`<b>${esc(x.en)}</b>`:`<b lang="de">${esc(x.de)}</b><em>${esc(x.en)}</em>`}</span></button>`).join('')}
+    $('lsList').innerHTML=s.items.map((x,i)=>`<button class="row" data-i="${i}"><span class="qnum">${i+1}</span><span><b lang="de" class="qde">${esc(x.de)}</b><em>${esc(x.en)}</em></span></button>`).join('')}
   function draw(s){
     if(!playlist)return;
     const x=s.item,wait=loading||!s.ready;
@@ -85,7 +85,9 @@ const{listen,openListen,pauseListen,listenOpen,miniSync}=(()=>{
     text('lsLen',clock(s.duration));
     $('lsSpeed').querySelectorAll('button').forEach(b=>attr(b,'aria-pressed',+b.dataset.x===s.speed));
     if(drawn!==s.items)list(s);
-    if(at!==s.index){at=s.index;[...$('lsList').children].forEach((b,i)=>{b.hidden=i<=at});
+    if(at!==s.index||drawn===s.items){at=s.index;[...$('lsList').children].forEach((b,i)=>{
+        b.classList.toggle('now',i===at);b.classList.toggle('past',i<at);
+        const de=b.querySelector('.qde');if(de)de.classList.toggle('secret',s.opts.how==='test'&&(i>at||(i===at&&!s.revealed)))});
       const end=at>=0&&at===s.items.length-1;$('lsLast').hidden=!end;text('lsLast',s.opts.repeat?'Last one. Then it starts again.':'Last one.')}}
 
   $('lsPlay').onclick=$('miPlay').onclick=()=>Listen.toggle();

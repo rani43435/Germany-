@@ -27,7 +27,8 @@ const Listen=(()=>{
 
   let a=null,url='',ready=false,job=0,speed=1,timeline=[],duration=0,items=[],opts={how:'learn',pause:1,shuffle:false,repeat:true};
   let from=0,last=0; // played without a gap from `from` up to `last`
-  let saved=0,dirty=false,mouth=false,shown='',heardDay='',heardIds=new Set();
+  let saved=0,dirty=false,mouth=false,shown='';
+  let lastWall=0,accounting=false; // wall clock, so locked-phone time and loop wraps still count
   const subs=new Set();
 
   /* ---------- where are we ---------- */
@@ -41,16 +42,26 @@ const Listen=(()=>{
   const state=()=>({ready,playing:playing(),...where(),time:time(),duration,speed,items,opts});
 
   /* ---------- listening credit ---------- */
-  function heard(a0,a1){ // items that end in (a0,a1] and were played from their start
-    for(const e of timeline)if(e.end-.05>a0&&e.end-.05<=a1&&e.start>=from-.1&&!heardIds.has(e.item.de)){heardIds.add(e.item.de);P.heard.ids++}}
+  /* Credit is worked out from wall-clock time spent playing, not from
+     timeupdate: a locked phone may not run timers for a long while, and the
+     playlist may loop several times. Item ends crossed in that span count,
+     including wraps; a seek never counts as listening. Distinct items are
+     remembered in P.heard.seen, so a reload cannot count them twice. */
   function credit(now=time()){
-    if(!ready)return;
-    const wrapped=opts.repeat&&last-now>1; // the loop started again (tiny steps back are only seek rounding)
-    const sec=wrapped?duration-last+now:now-last;
-    if(sec<=0)return;
-    addHeard(sec/speed);dirty=true;
-    if(heardDay!==P.heard.day){heardDay=P.heard.day;heardIds=new Set()}
-    if(wrapped){heard(last,duration);from=0;heard(0,now)}else heard(last,now);
+    if(!ready||!accounting||!lastWall)return;
+    const wallNow=performance.now();let wall=(wallNow-lastWall)/1000;
+    if(!opts.repeat)wall=Math.min(wall,Math.max(0,(duration-last)/speed)+1);
+    lastWall=wallNow;
+    if(wall<=0||wall>=21600){last=now;return}
+    addHeard(wall);dirty=true;
+    if(!Array.isArray(P.heard.seen))P.heard.seen=[];
+    const start=last,end=start+wall*speed;
+    for(const e of timeline){
+      const endAt=e.end-.05;
+      const firstK=Math.floor((start-endAt)/duration)+1,lastK=Math.floor((end-endAt)/duration);
+      for(let k=firstK;k<=lastK;k++){
+        if(k===0&&e.start<from-.1)continue; // seeked into the middle: not heard from its start
+        if(!P.heard.seen.includes(e.item.de)){P.heard.seen.push(e.item.de);P.heard.ids++}}}
     last=now;
     const more=Math.min(12,Math.floor(P.heard.ids/5))-P.heard.xp;
     if(more>0){P.heard.xp+=more;earn(more)}
@@ -72,7 +83,7 @@ const Listen=(()=>{
 
   function update(){
     const p=where().part,v=playing()&&(p==='de'||p==='en');
-    if(v!==mouth){mouth=v;window.harley?.talk(v)}
+    if(v!==mouth){mouth=v;H().talk(v)}
     lockScreen();
     const s=state();for(const f of subs)try{f(s)}catch(e){console.error(e)}}
 
@@ -80,15 +91,16 @@ const Listen=(()=>{
     if(a)return;
     a=new Audio();a.preload='auto';a.preservesPitch=a.webkitPreservesPitch=true;
     a.addEventListener('timeupdate',()=>{if(!ready)return;if(playing())credit();update()});
-    a.addEventListener('play',()=>{if(ready){position();update()}});
-    a.addEventListener('pause',()=>{if(ready){credit();store();position();update()}});
-    a.addEventListener('ended',()=>{if(ready&&a.ended){credit(duration);store();update()}});
+    a.addEventListener('play',()=>{if(ready){accounting=true;last=time();lastWall=performance.now();position();update()}});
+    a.addEventListener('pause',()=>{if(ready){credit();accounting=false;store();position();update()}});
+    a.addEventListener('ended',()=>{if(ready&&a.ended){credit(duration);accounting=false;store();update()}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){credit();store()}else update()});
     a.addEventListener('error',()=>{if(ready)update()});
     addEventListener('pagehide',()=>{if(playing())credit();store()});
     handlers()}
 
   /* ---------- controls ---------- */
-  function halt(){if(playing())credit();store();ready=false;a?.pause()}
+  function halt(){if(playing())credit();accounting=false;store();ready=false;a?.pause()}
   async function load(list,o={}){
     const me=++job;halt();element();
     a.src=SILENT;a.play().catch(()=>{}); // still inside the tap, so the phone lets this element play later
@@ -105,13 +117,13 @@ const Listen=(()=>{
     if(url)URL.revokeObjectURL(url);
     url=URL.createObjectURL(new Blob([t.bytes],{type:'audio/mpeg'}));
     a.src=url;a.loop=!!opts.repeat;a.defaultPlaybackRate=a.playbackRate=speed;
-    timeline=t.timeline;duration=t.duration;from=last=0;ready=true;update();return true}
+    timeline=t.timeline;duration=t.duration;from=last=0;lastWall=0;accounting=false;ready=true;update();return true}
   async function play(){if(!ready)return false;if(a.ended)seek(0);hush();
     try{await a.play();return true}catch(e){update();return false}}
   function pause(){if(ready)a.pause()}
   function toggle(){return playing()?pause():play()}
   function seek(t){if(!ready||!Number.isFinite(t))return;if(playing())credit();
-    a.currentTime=from=last=Math.max(0,Math.min(t,duration-.05));position();update()}
+    a.currentTime=from=last=Math.max(0,Math.min(t,duration-.05));lastWall=performance.now();position();update()}
   function jump(i){const e=timeline[i];if(e)seek(e.start+(i?.03:0))} // a hair inside, so rounding never lands in the item before
   function next(){const i=where().index+1;jump(i<timeline.length?i:opts.repeat?0:-1)}
   function prev(){const i=where().index;if(i<0)return;

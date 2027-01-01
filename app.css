@@ -221,3 +221,12 @@ nav button[aria-current=page]{color:#fff}nav button[aria-current=page] svg{color
 #cards .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#cards .two .opt{text-align:center}#cards .opt:disabled{opacity:.45}
 #endMiss{flex:0 1 auto;min-height:120px;max-height:34vh;overflow-y:auto;margin-top:14px;text-align:left}#end #endFix{margin-top:14px}#end #endFix:not([hidden])+.main{margin-top:12px;background:#241b3b;box-shadow:inset 0 0 0 1px var(--hair)}
 @media(min-width:1000px){.go{bottom:0}}
+
+/* v4 part 0: full Listen queue and named strength marks */
+#lsList .row{border-radius:14px;padding-inline:10px}
+#lsList .row.now{background:#2a1d52}
+#lsList .row.past{opacity:.55}
+#lsList .qnum{flex:none;width:24px;text-align:right;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+#lsList .qde.secret{filter:blur(9px);opacity:.6}
+.row .strwrap{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.row .strwrap em{font-size:13px}

@@ -1,7 +1,7 @@
 /* ---------- progress (same key and ids as the first version) ---------- */
 const KEY='harley-deutsch';
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let P={xp:0,streak:0,best:0,last:'',lessonDay:'',today:0,done:{},weak:{},days:{},perfect:0,rush:0,mem:{},heard:{day:'',sec:0,ids:0,xp:0},heardTotal:0,set:{goal:30,sound:1,slow:0,cards:0}};
+let P={xp:0,streak:0,best:0,last:'',lessonDay:'',today:0,done:{},weak:{},days:{},perfect:0,rush:0,mem:{},heard:{day:'',sec:0,ids:0,xp:0,seen:[]},heardTotal:0,review:{day:'',n:0},set:{goal:30,sound:1,slow:0,cards:0}};
 const num=v=>Math.max(0,Math.floor(Number(v))||0),isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 /* memory: P.mem[german]={s:0..5,d:next due day}; GAP[s] is the wait in days after reaching strength s */
 const GAP=[0,1,3,7,14,30],isId=k=>Object.hasOwn(BY,k),secs=v=>{v=Number(v);return v>0&&v<Infinity?v:0};
@@ -14,9 +14,13 @@ function mergeMem(r){
   if(!real)for(const x of known(r.done||{}))if(!P.mem[x.de]){P.mem[x.de]={s:1,d:day()};guessed.add(x.de)}
 }
 function mergeHeard(r){const h=r.heard;
-  if(h&&realDay(h.day)&&h.day>=P.heard.day){const o=h.day===P.heard.day?P.heard:{sec:0,ids:0,xp:0};
-    P.heard={day:h.day,sec:Math.max(o.sec,secs(h.sec)),ids:Math.max(o.ids,Math.min(ALL.length,num(h.ids))),xp:Math.max(o.xp,Math.min(12,num(h.xp)))}}
-  P.heardTotal=Math.max(P.heardTotal,secs(r.heardTotal),P.heard.sec)}
+  if(h&&realDay(h.day)&&h.day>=P.heard.day){const o=h.day===P.heard.day?P.heard:{sec:0,ids:0,xp:0,seen:[]};
+    /* seen is the distinct items heard to the end today, so a reload cannot count them twice */
+    const seen=[...new Set([...(o.seen||[]),...(Array.isArray(h.seen)?h.seen.filter(isId):[])])];
+    P.heard={day:h.day,sec:Math.max(o.sec,secs(h.sec)),ids:Math.max(o.ids,Math.min(ALL.length,num(h.ids)),seen.length),xp:Math.max(o.xp,Math.min(12,num(h.xp))),seen}}
+  P.heardTotal=Math.max(P.heardTotal,secs(r.heardTotal),P.heard.sec);
+  if(r.review&&realDay(r.review.day)){if(r.review.day>P.review.day)P.review={day:r.review.day,n:num(r.review.n)};
+    else if(r.review.day===P.review.day)P.review.n=Math.max(P.review.n,num(r.review.n))}}
 /* the choices on the Listen screen; null when there is nothing usable */
 function cleanListen(o){if(!o||typeof o!=='object')return null;
   return{what:/^(all|due|weak|u\d+)$/.test(o.what)&&(o.what[0]!=='u'||!!U[o.what.slice(1)])?o.what:'all',how:['learn','test','german'].includes(o.how)?o.how:'learn',pause:[.7,1,1.6].includes(o.pause)?o.pause:1,shuffle:o.shuffle?1:0,repeat:o.repeat===undefined||o.repeat?1:0}}
@@ -45,8 +49,9 @@ function known(done=P.done){const m=new Set();for(const k in done){const[u,l]=k.
 function memLearn(items){for(const x of items){const k=x?.de??x;if(isId(k)&&!P.mem[k])P.mem[k]={s:1,d:day(1)}}}
 function memAnswer(id,ok){if(!isId(id))return;const m=P.mem[id],t=day();
   if(!ok){P.weak[id]=2;if(m)P.mem[id]={s:Math.max(0,m.s-2),d:t};guessed.delete(id);return}
-  if(m&&m.d<=t){const s=Math.min(5,m.s+1);P.mem[id]={s,d:day(GAP[s])};guessed.delete(id)}}
+  if(m&&m.d<=t){const s=Math.min(5,m.s+1);P.mem[id]={s,d:day(GAP[s])};guessed.delete(id);
+    if(P.review.day!==t)P.review={day:t,n:0};P.review.n++}}
 function dueItems(){const t=day(),m=P.mem;return Object.keys(m).filter(k=>isId(k)&&m[k].d<=t).sort((a,b)=>m[a].s-m[b].s||(m[a].d<m[b].d?-1:m[a].d>m[b].d?1:0)).map(k=>BY[k])}
 const strength=id=>isId(id)&&P.mem[id]?P.mem[id].s:-1;
 const strengthLabel=s=>s>=4?'Solid':s>=2?'Getting there':'New';
-function addHeard(seconds){const n=secs(seconds),t=day();if(P.heard.day!==t)P.heard={day:t,sec:0,ids:0,xp:0};P.heard.sec+=n;P.heardTotal+=n}
+function addHeard(seconds){const n=secs(seconds),t=day();if(P.heard.day!==t)P.heard={day:t,sec:0,ids:0,xp:0,seen:[]};P.heard.sec+=n;P.heardTotal+=n}

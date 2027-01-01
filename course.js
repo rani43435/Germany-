@@ -63,4 +63,5 @@ const ic=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I={spk:'<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500ZM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>',chat:'<path d="M5 5h14v10H11l-5 4v-4H5Z"/>',ear:'<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4ZM17 14h3v5h-3Z"/>',pen:'<path d="M5 19l1-4L16 5l3 3L9 18Z"/>',star:'<path d="m12 4 2.400 5 5.600.800-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.600-.800Z"/>',ok:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',redo:'<path d="M5 12a7 7 0 1 1 2 5M5 20v-4h4"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6Z"/>',tag:'<path d="M4 12V4h8l8 8-8 8ZM8.500 8.500h.01"/>',fire:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3C10 9 10 6 12 3Z"/>',book:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1ZM12 6v14"/>'};
 const ALL=U.flatMap((u,i)=>[...u.w.map(x=>({de:x[0],en:x[1],k:'w',u:i})),...u.p.map(x=>({de:x[0],en:x[1],k:'p',u:i}))]);
 const BY=Object.fromEntries(ALL.map(x=>[x.de,x]));
-const H=()=>window.harley||{mood(){},talk(){}};
+/* window.harley is the #harley element until harley.js replaces it */
+const H=()=>window.harley&&typeof window.harley.talk==='function'?window.harley:{mood(){},talk(){}};

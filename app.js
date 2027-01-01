@@ -16,7 +16,7 @@ const inUnit=u=>ALL.filter(x=>x.u===u),learnedIn=u=>{const kn=known();return inU
 function learn(){const[nu,nl]=next(),t=todayXp(),g=P.set.goal,due=dueItems().length,mem=Object.keys(P.mem).length,sec=P.heard.day===day()?P.heard.sec:0,all=allDone(),les=P.lessonDay===day();
   $('goalText').textContent=t>=g?`Goal reached: ${t} XP`:`${t} of ${g} XP`;
   $('todayRows').innerHTML=[['lesson',les?1:0,'Learn something new',les?'Done for today':all?'Every lesson is finished':`${U[nu].t}, lesson ${nl+1}`],
-    ['review',due?1-due/mem:mem?1:0,'Keep what you know',due?due+' due':mem?'All caught up':'Finish a lesson first',!mem],
+    ['review',(P.review.day===day()?P.review.n:0)+due?(P.review.day===day()?P.review.n:0)/((P.review.day===day()?P.review.n:0)+due):mem?1:0,'Keep what you know',due?due+' due':mem?'All caught up':'Finish a lesson first',!mem],
     ['listen',sec/300,'Listen for 5 minutes',sec>=300?'Done for today':`${Math.floor(sec/60)} of 5 minutes`]]
     .map(([k,f,h,p,off])=>`<button data-go="${k}" ${off?'disabled':''}>${ring(f)}<span><b>${h}</b><em>${p}</em></span></button>`).join('');
   $('start').textContent=due>=8?(due>15?`Review 15 of ${due} due items`:`Review ${due} due items`):all?`Repeat ${U[nu].t}, lesson ${nl+1}`:P.xp?`Next: ${U[nu].t}, lesson ${nl+1}`:'Start the first lesson';
@@ -37,14 +37,14 @@ $('start').onclick=()=>dueItems().length>=8?begin('review'):begin(...next());
 $('view3d').onclick=()=>{H().mood('poke');tone([620,840,700],.08);say(pick(LINES.poke))};
 
 function practice(){const w=Object.keys(P.weak).length,none=!known().size,due=dueItems().length,first='Finish a lesson first';
-  $('modes').innerHTML=[['review',I.redo,'Review',none&&!due?first:due?`${due} due`:'All caught up. Practise your weakest instead?',none&&!due],['check',I.ok,'Do I really know it?',none?first:'No hints, one try each',none],['cards',I.book,'Flashcards',none?first:'Flip, then be honest',none],
+  $('modes').innerHTML=[['review',I.redo,'Review',none&&!due?first:due?`${due} due`:'All caught up. Practise your weakest instead?',none&&!due],['check',I.ok,'Do I really know it?',none?first:'No hints, one try each',none],['cards',I.book,'Flashcards',none?'Preview the first lesson':'Flip, then be honest'],
    ['rush',I.bolt,'60-second rush',P.rush?`Your best: ${P.rush} pairs`:'Match as many pairs as you can'],['weak',I.redo,'Fix my mistakes',w?`${w} waiting for you`:'Nothing to fix right now',!w],['listen',I.ear,'Listening','Understand it without reading it'],['art',I.tag,'der, die or das','The bit everyone gets wrong'],['type',I.pen,'Typing','Spell the missing word']]
    .map(([k,i,t,s,off],n)=>`<button class="mode ${n?'':'big'}" data-m="${k}" ${off?'disabled':''}><i class="ico">${ic(i)}</i><span><b>${t}</b><em>${s}</em></span></button>`).join('')}
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)begin(b.dataset.m)};
 
 let filter='All';
 const power=x=>Math.max(0,strength(x.de)); // 0..5 for a learned item
-const mark=x=>{const s=power(x);return`<i class="str" role="img" aria-label="${strengthLabel(s)}, strength ${s} of 5" title="${strengthLabel(s)}">${[1,2,3,4,5].map(n=>`<u${n<=s?' class="on"':''}></u>`).join('')}</i>`};
+const mark=x=>{const s=power(x);return`<span class="strwrap"><i class="str" role="img" aria-label="${strengthLabel(s)}, strength ${s} of 5">${[1,2,3,4,5].map(n=>`<u${n<=s?' class="on"':''}></u>`).join('')}</i><em>${strengthLabel(s)}</em></span>`};
 function words(){const kn=known();$('chips').innerHTML=['All','Learned','Shaky','Mistakes'].map(f=>`<button aria-pressed="${f===filter}">${f}</button>`).join('');
   const q=$('q').value.trim().toLowerCase(),fits=x=>(!q||(x.de+' '+x.en).toLowerCase().includes(q))&&(filter==='All'||(filter==='Learned'?kn.has(x):filter==='Shaky'?kn.has(x)&&power(x)<3:P.weak[x.de])),shown=ALL.filter(fits);
   /* without a filter or a search, play only what is learned */
@@ -90,7 +90,7 @@ const gap=x=>{const b=blank(x),n=b.a.length,o=shuf(POOL.filter(s=>s.toLowerCase(
 const hasArt=x=>/^(der|die|das) /.test(x.de),art=x=>({t:'art',...base(x),a:x.de.slice(0,3)});
 const match=xs=>({t:'match',pairs:xs.map(x=>[x.de,x.en])});
 /* type the whole German word; another word with the same English is right too */
-const word=x=>({t:'word',...base(x),a:x.de,alt:ALL.filter(y=>y.k===x.k&&y.en===x.en).map(y=>y.de)});
+const word=(x,listen)=>({t:'word',...base(x),listen,a:x.de,alt:ALL.filter(y=>y.k===x.k&&y.en===x.en).map(y=>y.de)});
 const weakest=()=>shuf([...known()]).sort((a,b)=>strength(a.de)-strength(b.de));
 /* harder exercises for stronger items */
 function byStrength(x){const s=strength(x.de),p=x.k==='p';
@@ -103,10 +103,11 @@ const honest=x=>({...(x.k==='p'?pick([build,blank])(x):word(x)),bare:1});
 function make(u,l){
   if(u==='review'){const d=dueItems();return shuf((d.length?d:weakest()).slice(0,15)).map(byStrength)}
   if(u==='check')return shuf([...known()]).slice(0,12).map(honest);
-  if(u==='cards'){const d=dueItems();return[...d,...weakest().filter(x=>!d.includes(x))].slice(0,20).map(x=>({t:'card',...base(x)}))}
+  if(u==='cards'){const d=dueItems(),deck=known().size?[...d,...weakest().filter(x=>!d.includes(x))].slice(0,20):slice(0,0);
+    return deck.map(x=>({t:'card',preview:!known().size,...base(x)}))}
   if(u==='misses')return shuf(l.map(k=>BY[k]).filter(Boolean)).map(x=>x.k==='p'?build(x):word(x));
   if(u==='unit')return shuf([...known()].filter(x=>x.u===l)).slice(0,15).map(byStrength);
-  if(u==='hard')return shuf(slice(l.u,l.l)).map(x=>x.k==='p'?pick([build,y=>build(y,true),blank])(x):word(x));
+  if(u==='hard')return shuf(slice(l.u,l.l)).map(x=>x.k==='p'?pick([build,y=>build(y,true),blank])(x):pick([word,y=>word(y,true)])(x));
   const kn=[...known()],pool=kn.length?kn:slice(0,3),W=shuf(pool.filter(x=>x.k==='w')),F=shuf(pool.filter(x=>x.k==='p'));
   if(u==='weak'){const it=shuf(Object.keys(P.weak).map(k=>BY[k]).filter(Boolean)).slice(0,8);return shuf(it.flatMap(x=>x.k==='p'?[build(x),toEn(x,true)]:[toDe(x),hasArt(x)?art(x):toEn(x,true)]))}
   if(u==='listen')return shuf([...W.slice(0,5).map(x=>toEn(x,true)),...F.slice(0,3).map(x=>toEn(x,true)),...F.slice(3,7).map(x=>build(x,true))]);
@@ -137,17 +138,19 @@ function draw(){const c=cur,E=$('ex');
   if(c.t==='build'){c.listen?ask('Build what you hear','',1):ask('Say it in German',c.en);given=[];E.innerHTML=`<div id="ans"></div><div class="tiles">${c.tiles.map((s,i)=>`<button class="tile" data-t="${i}">${esc(s)}</button>`).join('')}</div>`+mute(c)}
   if(c.t==='gap'){ask('Pick the missing word',c.en);const i=c.de.indexOf(c.a);E.innerHTML=`<p class="sent">${esc(c.de.slice(0,i))}<u>_____</u>${esc(c.de.slice(i+c.a.length))}</p><div class="opts gaps">${c.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
   if(c.t==='card')drawCard(false);
-  if(c.t==='blank'||c.t==='word'){const w=c.t==='word',n=w&&hasArt(c)?4:0,a=w?c.de.slice(0,n):c.de.slice(0,c.de.indexOf(c.a)),m=c.a.slice(n);ask(w?'Type it in German'+(n?', with der, die or das':''):'Type the missing word',c.en);
+  if(c.t==='blank'||c.t==='word'){const w=c.t==='word',n=w&&hasArt(c)?4:0,a=w?c.de.slice(0,n):c.de.slice(0,c.de.indexOf(c.a)),m=c.a.slice(n);
+    c.listen?ask('Type what you hear','',1):ask(w?'Type it in German'+(n?', with der, die or das':''):'Type the missing word',c.en);
     E.innerHTML=`<p class="sent">${n?'___ ':esc(a)}<u>${c.bare?'_____':esc(m[0])+(m.slice(1).replace(/[^ ]/g,'_')||'_')}</u>${esc(c.de.slice(a.length+m.length))}</p><input id="typed" lang="de" aria-label="${w?'German word':'Missing word'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tap here and type the whole word"><p class="hint">No German keyboard? Add these letters:</p><div class="keys">${[...'äöüß'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`;
-    $('typed').oninput=()=>{$('check').disabled=!$('typed').value.trim()}}
+    $('typed').oninput=()=>{$('check').disabled=!$('typed').value.trim()};if(c.listen)E.innerHTML+=mute(c)}
   if(c.t==='match'){L.u==='rush'?ask('60-second rush',`${L.pairs} pairs`):ask('Match the pairs','Tap one on each side.',0,1);given={left:c.pairs.length,sel:null};const A=shuf(c.pairs),B=shuf(c.pairs);
     E.innerHTML=`<div class="pairs">${A.map((x,i)=>`<button class="opt" data-m="${esc(x[0])}" data-g>${esc(x[0])}</button><button class="opt" data-m="${esc(B[i][0])}">${esc(B[i][1])}</button>`).join('')}</div>`}}
 /* flashcards: tap to flip, then a button or a swipe */
 function drawCard(open){given={open};const en=!!P.set.cards,g=`<b lang="de">${esc(cur.de)}</b><button data-de="${esc(cur.de)}" aria-label="Listen">${ic(I.spk)}</button>`,x=`<b>${esc(cur.en)}</b>`;
   ask(`Card ${L.i+1} of ${L.q.length}`);
-  $('ex').innerHTML=`<div id="cards"><div class="seg"><button data-front="0" aria-pressed="${!en}">German first</button><button data-front="1" aria-pressed="${en}">English first</button></div><div id="card" role="button" tabindex="0">${en?x:g}${open?'<hr>'+(en?g:x):'<small>Tap to flip</small>'}</div><div class="two"><button class="opt" data-got="0" ${open?'':'disabled'}>Not yet</button><button class="opt" data-got="1" ${open?'':'disabled'}>Got it</button></div></div>`}
+  const st=strength(cur.de);
+  $('ex').innerHTML=`<div id="cards"><div class="seg"><button data-front="0" aria-pressed="${!en}">German first</button><button data-front="1" aria-pressed="${en}">English first</button></div><div id="card" role="button" tabindex="0">${en?x:g}${open?'<hr>'+(en?g:x)+(st>=0?`<small>${strengthLabel(st)} · strength ${st} of 5</small>`:'<small>Preview</small>'):'<small>Tap to flip</small>'}</div><div class="two"><button class="opt" data-got="0" ${open?'':'disabled'}>Not yet</button><button class="opt" data-got="1" ${open?'':'disabled'}>Got it</button></div></div>`}
 function flip(){const open=!given.open;drawCard(open);$('card').focus({preventScroll:true});if(open&&P.set.cards)speak(cur.de)}
-function gotCard(ok){grade(cur.id,ok);tone(ok?[660,880]:[330,250],.07);H().mood(ok?'happy':'sad');L.i++;step()}
+function gotCard(ok){if(cur.preview){L.tried++;if(ok)L.right++}else grade(cur.id,ok);tone(ok?[660,880]:[330,250],.07);H().mood(ok?'happy':'sad');L.i++;step()}
 let drag=null;
 $('ex').addEventListener('pointerdown',e=>{const c=e.target.closest('#card');if(!c||e.target.closest('button')||!e.isPrimary)return;drag={c,x:e.clientX,y:e.clientY,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}});
 $('ex').addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){const dx=e.clientX-drag.x;drag.c.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`}});
