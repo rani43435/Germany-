@@ -11,12 +11,13 @@ v3-muse was better at: crash guards (Harley element/WebGL), heard credit across 
 
 - Part 0: port the better bits listed above. Tested: see below.
 - Part A: dialogues — 5 scenes (station, bakery, doctor, university office, flat), 48 lines, hear line by line or tap a line, English on/off, take either role and build your lines from tiles, score and best % saved in P.dlg, XP first completion 10–20 then 5. New German listed in NEW_GERMAN.md with source checks. Dialogue voice is the device voice (no recorded clips for new sentences).
-- Part B: sentence builder and gap exercise from learned words. Not started yet.
+- Part B: sentence builder (8 rounds: template sentences from learned nouns with correct articles + learned phrases) and fill-the-gap (article/verb/noun gaps in those sentences + learned-phrase gaps). Preview from lesson 1 when nothing is learned, with no memory/weak writes. Patterns listed in NEW_GERMAN.md.
 - Part C: weekly look back. Not started yet.
 - Part D: calmer, more expensive, more playful look. Not started yet.
 
 ## Tested / not tested
 
 - Part 0/A: `node --check` on every JS file passed; dialogue data loaded in Node (5 dialogues, 48 lines, 6 already course strings, 42 new); P.dlg merge validation checked in Node.
+- Part B generators checked in Node with a 63-item save: tiles always contain the answer, gap options always contain the answer once, no `den Nachbar` generated.
 - Browser test at 390/360/desktop: NOT RUN yet. The headless-Chrome download approval timed out on 2027-01-01 and must not be retried without Rane's go-ahead; the system Chromium refuses to start without a Hatch WebGL policy. Harness is ready at /tmp/v4-test.js (old-save seed, screenshots, console-error capture).
 - Locked-phone Listen playback and real 3D rendering: not tested here.

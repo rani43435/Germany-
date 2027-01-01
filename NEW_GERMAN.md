@@ -73,3 +73,22 @@ Every German sentence added in v4 that is not already a course string in `U` is 
 - University: “Studierendenausweis” is the current term for the student ID card (Hochschule Darmstadt's Campus-Card is the Studierendenausweis): https://www.fbi.h-da.de/studieren/internationales/study-at-fb-i ; “eine Frage zu meiner Prüfung” uses zu + dative, “Schreiben Sie eine E-Mail an den Professor” an + accusative.
 - Flat: “Ab wann kann ich einziehen?” / “Ab dem ersten Mai” — flat-viewing dialogue: https://lanidaily.com/en/learn/de/a2/dialogue/eine-wohnung-besichtigen ; Warmmiete = rent including Nebenkosten such as Heizung und Wasser: https://www.immobilienscout24.de/wissen/mieten/warmmiete.html
 - Formal address (Sie/Ihnen/Ihren) is used with staff, the doctor, the office and the landlord throughout; imperatives are the Sie form (Gehen/Trinken/Schlafen/Schreiben/Bringen Sie …).
+
+## Sentence-builder and gap patterns (part B)
+
+These are generated from nouns the learner has already learned, so every
+instantiation is one of these patterns with a course noun in the slot.
+Article forms checked against the accusative table (only masculine changes:
+der → den, ein → einen; die/das/eine/ein stay): https://lingoram.com/learn/german/grammar/accusative-case/
+`der Nachbar` is excluded from accusative patterns (weak noun: den Nachbarn).
+
+- **Das ist ein/eine + noun.** — That is a … (nominative after ist)
+- **Wo ist der/die/das + noun?** — Where is the …?
+- **Ich sehe den/die/das + noun.** — I see the …
+- **Ich brauche den/die/das + noun.** — I need the … (not used for people)
+- **Ich habe einen/eine/ein + noun.** — I have a … (not used for people)
+- **Ich möchte einen/eine/ein + noun.** — I would like a … (not used for people)
+- Gap variants blank the article (ein/eine/einen/der or der/die/das/den),
+  the verb (sehe/brauche/habe/möchte) or the noun in the sentences above.
+- Phrase gaps reuse learned course phrases unchanged, with the longest word
+  blanked and options taken from other learned phrases.

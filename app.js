@@ -38,7 +38,7 @@ $('view3d').onclick=()=>{H().mood('poke');tone([620,840,700],.08);say(pick(LINES
 
 function practice(){const w=Object.keys(P.weak).length,none=!known().size,due=dueItems().length,first='Finish a lesson first';
   $('modes').innerHTML=[['review',I.redo,'Review',none&&!due?first:due?`${due} due`:'All caught up. Practise your weakest instead?',none&&!due],['check',I.ok,'Do I really know it?',none?first:'No hints, one try each',none],['cards',I.book,'Flashcards',none?'Preview the first lesson':'Flip, then be honest'],
-   ['dialogues',I.chat,'Dialogues','Train, bakery, doctor, office, flat — then take a role'],['rush',I.bolt,'60-second rush',P.rush?`Your best: ${P.rush} pairs`:'Match as many pairs as you can'],['weak',I.redo,'Fix my mistakes',w?`${w} waiting for you`:'Nothing to fix right now',!w],['listen',I.ear,'Listening','Understand it without reading it'],['art',I.tag,'der, die or das','The bit everyone gets wrong'],['type',I.pen,'Typing','Spell the missing word']]
+   ['dialogues',I.chat,'Dialogues','Train, bakery, doctor, office, flat — then take a role'],['builder',I.pen,'Sentence builder','New sentences from words you know'],['gaps',I.tag,'Fill the gap','The missing word, from your own words'],['rush',I.bolt,'60-second rush',P.rush?`Your best: ${P.rush} pairs`:'Match as many pairs as you can'],['weak',I.redo,'Fix my mistakes',w?`${w} waiting for you`:'Nothing to fix right now',!w],['listen',I.ear,'Listening','Understand it without reading it'],['art',I.tag,'der, die or das','The bit everyone gets wrong'],['type',I.pen,'Typing','Spell the missing word']]
    .map(([k,i,t,s,off],n)=>`<button class="mode ${n?'':'big'}" data-m="${k}" ${off?'disabled':''}><i class="ico">${ic(i)}</i><span><b>${t}</b><em>${s}</em></span></button>`).join('')}
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='dialogues')return openDialogues();begin(b.dataset.m)};
 
@@ -99,12 +99,52 @@ function byStrength(x){const s=strength(x.de),p=x.k==='p';
   return p?pick([y=>build(y,true),blank])(x):word(x)}
 /* check-up: no choices, and bare hides the first letter and the length */
 const honest=x=>({...(x.k==='p'?pick([build,blank])(x):word(x)),bare:1});
+/* ---------- sentence builder and gaps: new sentences from learned words ----------
+   Patterns are listed in NEW_GERMAN.md. Only the masculine article changes in
+   the accusative (der to den, ein to einen); der Nachbar is left out of
+   accusative patterns because it is a weak noun (den Nachbarn). */
+const PEOPLE=new Set(['die Mutter','der Vater','der Bruder','die Schwester','der Freund','der Nachbar','der Professor']);
+const nounOf=x=>x.de.slice(4),enNoun=x=>x.en.replace(/^the /,'');
+const UNCOUNT=new Set(['coffee','tea','water','milk','sugar','bread','cake','cheese','juice','meat','chicken','fish','salad','soup','rice','money','traffic']);
+const enA=x=>{const en=enNoun(x);return UNCOUNT.has(en)?'some '+en:(/^[aeiou]/.test(en)?'an ':'a ')+en};
+const accArt=x=>x.de.startsWith('der ')?'den':x.de.slice(0,3);
+const einArt=(x,acc)=>x.de.startsWith('die ')?'eine':acc&&x.de.startsWith('der ')?'einen':'ein';
+function templateSentence(x){const n=nounOf(x),en=enNoun(x),people=PEOPLE.has(x.de);
+  const pats=[[`Das ist ${einArt(x)} ${n}.`,`That is ${enA(x)}.`],[`Wo ist ${x.de}?`,`Where is the ${en}?`],
+    ...(x.de==='der Nachbar'?[]:[[`Ich sehe ${accArt(x)} ${n}.`,`I see the ${en}.`]]),
+    ...(people?[]:[[`Ich brauche ${accArt(x)} ${n}.`,`I need the ${en}.`],[`Ich habe ${einArt(x,true)} ${n}.`,`I have ${enA(x)}.`],
+      [`Ich möchte ${einArt(x,true)} ${n}.`,`I would like ${enA(x)}.`]])];
+  const[de,e]=pick(pats);return{id:x.de,de,en:e}}
+function buildSentence(x,preview){const s=templateSentence(x),a=toks(s.de);
+  const pool=[...new Set([...known()].flatMap(y=>toks(y.de)))];
+  const extra=shuf(pool.filter(w=>!a.some(t=>t.toLowerCase()===w.toLowerCase()))).slice(0,3);
+  return{t:'build',id:s.id,de:s.de,en:s.en,preview,a,tiles:shuf([...a,...extra])}}
+function gapSentence(x,learned,preview){const n=nounOf(x),en=enNoun(x),kind=pick(['article','where','verb','noun']);
+  if(kind==='article'){const a=einArt(x);return{t:'gap',id:x.de,de:`Das ist ${a} ${n}.`,en:`That is ${enA(x)}.`,preview,a,opts:shuf(['ein','eine','einen','der'])}}
+  if(kind==='where'){const a=x.de.slice(0,3);return{t:'gap',id:x.de,de:`Wo ist ${a} ${n}?`,en:`Where is the ${en}?`,preview,a,opts:shuf(['der','die','das','den'])}}
+  if(kind==='verb'&&!PEOPLE.has(x.de)&&x.de!=='der Nachbar'){const[v,e]=pick([['sehe','see'],['brauche','need'],['habe','have']]);
+    return{t:'gap',id:x.de,de:`Ich ${v} ${accArt(x)} ${n}.`,en:`I ${e} the ${en}.`,preview,a:v,opts:shuf(['sehe','brauche','habe','möchte'])}}
+  const others=shuf(learned.filter(y=>hasArt(y)&&y.de!==x.de)).slice(0,3).map(nounOf);
+  return{t:'gap',id:x.de,de:`Ich sehe ${accArt(x)} ${n}.`,en:`I see the ${en}.`,preview,a:n,opts:shuf([n,...others])}}
+function gapPhrase(x,learned,preview){const b=blank(x);
+  const pool=[...new Set(learned.filter(y=>y.k==='p').flatMap(y=>toks(y.de)))];
+  const o=shuf(pool.filter(s=>s.toLowerCase()!==b.a.toLowerCase()&&!x.de.includes(s)&&
+    (s[0]===s[0].toUpperCase())===(b.a[0]===b.a[0].toUpperCase())))
+    .sort((p,q)=>Math.abs(p.length-b.a.length)-Math.abs(q.length-b.a.length)).slice(0,3);
+  return{...b,t:'gap',preview,opts:shuf([b.a,...o])}}
 /* u is a unit number, or the name of a mode; then l holds what the mode needs */
 function make(u,l){
   if(u==='review'){const d=dueItems();return shuf((d.length?d:weakest()).slice(0,15)).map(byStrength)}
   if(u==='check')return shuf([...known()]).slice(0,12).map(honest);
   if(u==='cards'){const d=dueItems(),deck=known().size?[...d,...weakest().filter(x=>!d.includes(x))].slice(0,20):slice(0,0);
     return deck.map(x=>({t:'card',preview:!known().size,...base(x)}))}
+  if(u==='builder'||u==='gaps'){const kn=[...known()],preview=!kn.length,pool=preview?slice(0,3):kn;
+    const nouns=shuf(pool.filter(hasArt)).sort((a,b)=>strength(a.de)-strength(b.de));
+    const phrases=shuf(pool.filter(x=>x.k==='p'));
+    if(u==='builder')return shuf([...nouns.slice(0,5).map(x=>buildSentence(x,preview)),
+      ...phrases.slice(0,3).map(x=>({...build(x),preview}))]).slice(0,8);
+    return shuf([...nouns.slice(0,4).map(x=>gapSentence(x,pool,preview)),
+      ...phrases.slice(0,4).map(x=>gapPhrase(x,pool,preview))]).slice(0,8)}
   if(u==='misses')return shuf(l.map(k=>BY[k]).filter(Boolean)).map(x=>x.k==='p'?build(x):word(x));
   if(u==='unit')return shuf([...known()].filter(x=>x.u===l)).slice(0,15).map(byStrength);
   if(u==='hard')return shuf(slice(l.u,l.l)).map(x=>x.k==='p'?pick([build,y=>build(y,true),blank])(x):pick([word,y=>word(y,true)])(x));
@@ -177,7 +217,7 @@ const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase().replace(/[.,!?]/g,'').r
 function grade(id,ok){L.tried++;L.combo=ok?L.combo+1:0;if(!L.seen[id]){L.seen[id]=1;memAnswer(id,ok)}
   if(ok){L.right++;if(!L.miss[id]&&P.weak[id]&&--P.weak[id]<=0)delete P.weak[id]}else{L.miss[id]=1;P.weak[id]=2}save()}
 function result(ok,note){locked=true;const c=cur;
-  if(c.t!=='match'){grade(c.id,ok);if(!ok&&L.u!=='check')L.q.push(c)}
+  if(c.t!=='match'){if(c.preview){L.tried++;if(ok)L.right++}else grade(c.id,ok);if(!ok&&L.u!=='check'&&!c.preview)L.q.push(c)}
   H().mood(ok?'happy':'sad');tone(ok?[660,880,1100]:[330,250],.1);$('foot').className=ok?'ok':'bad';$('fb').hidden=false;
   $('fb').innerHTML=esc(ok&&L.combo&&L.combo%5===0?`${L.combo} in a row. Show-off.`:pick(ok?LINES.ok:LINES.bad))+(c.t==='match'?'':`<span>${note||''}<bdi lang="de">${esc(c.de)}</bdi><br>${esc(c.en)}</span>`);
   $('ex').querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===c.a)x.classList.add('ok');else if(x.classList.contains('sel'))x.classList.add('bad')});
