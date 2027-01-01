@@ -21,7 +21,7 @@ function learn(){const[nu,nl]=next(),t=todayXp(),g=P.set.goal,due=dueItems().len
   $('todayRows').innerHTML=[['lesson',les?1:0,'Learn something new',les?'Done for today':all?'Every lesson is finished':`${U[nu].t}, lesson ${nl+1}`],
     ['review',(P.review.day===day()?P.review.n:0)+due?(P.review.day===day()?P.review.n:0)/((P.review.day===day()?P.review.n:0)+due):mem?1:0,'Keep what you know',due?due+' due':mem?'All caught up':'Finish a lesson first',!mem],
     ['listen',sec/300,'Listen for 5 minutes',sec>=300?'Done for today':`${Math.floor(sec/60)} of 5 minutes`]]
-    .map(([k,f,h,p,off])=>`<button data-go="${k}" ${off?'disabled':''}>${ring(f)}<span><b>${h}</b><em>${p}</em></span></button>`).join('');
+    .map(([k,f,h,p,off])=>`<button data-go="${k}" ${off?'disabled':''}>${ring(f)}<span><b>${h}</b><em>${p}</em></span><i class="chev" aria-hidden="true"></i></button>`).join('');
   $('start').textContent=due>=8?(due>15?`Review 15 of ${due} due items`:`Review ${due} due items`):all?`Repeat ${U[nu].t}, lesson ${nl+1}`:P.xp?`Next: ${U[nu].t}, lesson ${nl+1}`:'Start the first lesson';
   $('units').innerHTML=U.map((u,i)=>{const it=inUnit(i),solid=it.filter(x=>strength(x.de)>=4).length,st=[0,1,2,3].map(l=>lessonState(i,l)),n=st.filter(x=>x==='done').length;
     return`<button class="chapter" data-u="${i}" aria-haspopup="dialog" aria-label="${esc(`${u.t}. ${u.s}. ${n} of 4 lessons done, ${solid} of ${it.length} solid`)}"><svg class="pic" viewBox="0 0 140 140" aria-hidden="true">${PIC[i]}</svg><b>${u.t}</b><em>${u.s}</em><span class="steps">${st.map((x,l)=>`<i class="${x}">${x==='done'?ic(I.ok):l+1}</i>`).join('')}</span><small>${solid} of ${it.length} solid</small></button>`}).join('')}
@@ -257,12 +257,18 @@ $('check').onclick=()=>{if(!L)return;if(cur.t==='new'||locked){L.i++;return step
   if(cur.t==='build')return result(given.map(i=>cur.tiles[i]).join(' ')===cur.a.join(' '));
   if(cur.t==='blank'||cur.t==='word'){const v=$('typed').value,as=cur.alt||[cur.a];$('typed').blur();const ok=as.some(a=>norm(v)===norm(a)),near=!ok&&as.some(a=>plain(v)===plain(a));return result(ok||near,near?'Watch the dots on the vowel: ':'')}
   result(given===cur.a)};
+function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('#endN b').forEach(el=>{const m=el.textContent.match(/^(\+?)(\d+)(%?)$/);if(!m)return;
+    const target=+m[2],t0=performance.now();
+    const tick=t=>{const p=Math.min(1,(t-t0)/700),e=1-Math.pow(1-p,3);
+      el.textContent=m[1]+Math.round(target*e)+m[3];if(p<1)requestAnimationFrame(tick)};
+    requestAnimationFrame(tick)})}
 function finish(){const rush=L.u==='rush',check=L.u==='check',cards=L.u==='cards',n=L.q.length,miss=check||cards?Object.keys(L.miss):[],acc=L.tried?L.right/L.tried:1,x=rush?Math.ceil(L.pairs/2):10+Math.round(acc*10),old=P.rush;if(x)earn(x);
   if(typeof L.u==='number'){const k=L.u+'-'+L.l;P.done[k]=(P.done[k]||0)+1;P.lessonDay=day();memLearn(slice(L.u,L.l));if(acc===1)P.perfect++}if(rush)P.rush=Math.max(P.rush,L.pairs);save();
   $('endT').textContent=rush?(L.pairs>old?'New best!':"Time's up"):typeof L.u==='number'?'Lesson complete':check?(L.right===n?'You know it.':L.right>=n*.75?'Nearly there.':"Not yet. That's what this was for."):cards?'Cards done':'Practice complete';
   $('endN').innerHTML=nums([['+'+x,'XP'],rush?[L.pairs,'pairs']:check||cards?[L.right+'/'+n,check?'correct':'got it']:[Math.round(acc*100)+'%','correct'],[streakNow(),'day streak']]);
   $('endMiss').hidden=$('endFix').hidden=!miss.length;$('endMiss').innerHTML=miss.map(k=>`<button class="row" data-de="${esc(k)}">${ic(I.spk)}<span><b lang="de">${esc(k)}</b><em>${esc(BY[k].en)}</em></span></button>`).join('');$('endFix').onclick=()=>begin('misses',miss);
-  const low=check&&L.right<n*.75;L=null;cur=null;show('end');document.querySelectorAll('.halo').forEach(b=>b.remove());
+  const low=check&&L.right<n*.75;L=null;cur=null;show('end');countUp();document.querySelectorAll('.halo').forEach(b=>b.remove());
   if(low){say('Now we know what to practise.');H().mood('look');return}
   say(pick(LINES.end));H().mood('party');tone([523,659,784,1047],.13);
   $('end').insertAdjacentHTML('beforeend','<i class="halo"></i><i class="halo"></i>')}

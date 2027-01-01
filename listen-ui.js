@@ -77,7 +77,7 @@ const{listen,openListen,pauseListen,listenOpen,miniSync}=(()=>{
     text('miText',x?(s.revealed?x.de:x.en):playlist.title);attr($('miText'),'lang',x&&s.revealed?'de':'en');text('miSub',part(s));
     for(const id of['lsPlay','miPlay']){const b=$(id);attr(b,'aria-label',s.playing?'Pause':'Play');b.classList.toggle('on',s.playing)}
     for(const id of['lsPlay','miPlay','miNext','lsPrev','lsNext','lsAgain','lsSeek'])if($(id).disabled!==wait)$(id).disabled=wait;
-    text('bXp',P.xp);
+    text('bXp',P.xp);$('mini').style.setProperty('--p',(s.duration?s.time/s.duration*100:0)+'%');
     if(view!=='listen'||!listenOpen())return;
     text('lsTitle',playlist.title);text('lsDe',x?x.de:'One moment');text('lsEn',x?x.en:'');text('lsPart',part(s));
     const secret=!!x&&!s.revealed;$('lsDe').classList.toggle('secret',secret);attr($('lsDe'),'aria-hidden',secret);$('lsPart').classList.toggle('turn',s.playing&&secret&&s.part!=='en');

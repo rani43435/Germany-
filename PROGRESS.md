@@ -13,11 +13,12 @@ v3-muse was better at: crash guards (Harley element/WebGL), heard credit across 
 - Part A: dialogues — 5 scenes (station, bakery, doctor, university office, flat), 48 lines, hear line by line or tap a line, English on/off, take either role and build your lines from tiles, score and best % saved in P.dlg, XP first completion 10–20 then 5. New German listed in NEW_GERMAN.md with source checks. Dialogue voice is the device voice (no recorded clips for new sentences).
 - Part B: sentence builder (8 rounds: template sentences from learned nouns with correct articles + learned phrases) and fill-the-gap (article/verb/noun gaps in those sentences + learned-phrase gaps). Preview from lesson 1 when nothing is learned, with no memory/weak writes. Patterns listed in NEW_GERMAN.md.
 - Part C: weekly look back on You — 7-day XP/active days/dialogues, what sticks (solid count + strongest five), what is shaky (count, due now/next 7 days, weakest five, tap to hear), next-step buttons (review due, practise shaky, listen to shaky). A weekly snapshot (P.snap) is stored so later weeks can show solid/shaky change; the first week has no delta to show, and current strength lists are labelled right now.
-- Part D: calmer, more expensive, more playful look. Not started yet.
+- Part D: look — soft top light, breathing hero glow, speech-bubble tail, nav pill, today chevrons, animated rings, chapter picture hover, dialogue line stagger, card flip-in, tile pop, selected dot, week-bar gradients, mini-player progress hairline, button sheen, end-number count-up. All motion off under prefers-reduced-motion.
 
 ## Tested / not tested
 
 - Part 0/A: `node --check` on every JS file passed; dialogue data loaded in Node (5 dialogues, 48 lines, 6 already course strings, 42 new); P.dlg merge validation checked in Node.
+- Old saves checked in Node: v2 save, main-v3 save (mem/heard/listen settings) and v3-muse save (mem/review) all load with XP and memory preserved; fresh save loads empty. U byte-identical to main; storage key unchanged; no TODO/console.log in app files.
 - Part B generators checked in Node with a 63-item save: tiles always contain the answer, gap options always contain the answer once, no `den Nachbar` generated.
 - Browser test at 390/360/desktop: NOT RUN yet. The headless-Chrome download approval timed out on 2027-01-01 and must not be retried without Rane's go-ahead; the system Chromium refuses to start without a Hatch WebGL policy. Harness is ready at /tmp/v4-test.js (old-save seed, screenshots, console-error capture).
 - Locked-phone Listen playback and real 3D rendering: not tested here.
