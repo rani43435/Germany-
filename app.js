@@ -5,7 +5,10 @@ function place(){$(wide.matches?'side':L?'slotLesson':!$('scene').hidden?'slotSc
 wide.addEventListener('change',place);
 function show(id){for(const s of['learn','listen','practice','words','me','lesson','end','scene'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end'||id==='scene';$('nav').hidden=$('bar').hidden=full;miniSync();place()}
 function next(){for(let u=0;u<U.length;u++)for(let l=0;l<4;l++)if(!P.done[u+'-'+l])return[u,l];return[0,3]}
-function go(v){L=null;view=v;show(v);$('bStreak').textContent=streakNow();$('bXp').textContent=P.xp;
+function snapshot(){const items=[...known()],solid=items.filter(x=>power(x)>=4).length,
+  shaky=items.filter(x=>power(x)<3).length;
+  if(!P.snap||P.snap.day<day(-6)){P.snap={day:day(),solid,shaky,known:items.length};save()}}
+function go(v){L=null;view=v;snapshot();show(v);$('bStreak').textContent=streakNow();$('bXp').textContent=P.xp;
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   ({learn,listen,practice,words,me})[v]();say(v==='learn'?(P.xp?pick(LINES.hi):"Hi, I'm Harley. Let's speak German."):pick(LINES[v]))}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tone([520],.05);go(b.dataset.v);$(view).scrollTop=0}};
@@ -60,10 +63,38 @@ function me(){const items=[...known()],kn=items.length,solid=items.filter(x=>pow
   $('week').innerHTML=ds.map(([n,x,t])=>`<div class="${x?'hit':''} ${t?'td':''}">${x||''}<i style="height:${x/mx*72}px"></i>${n}</div>`).join('');
   const parts=['New','Getting there','Solid'].map((t,i)=>[t,items.filter(x=>strengthLabel(power(x))===t).length,i]),soon=Object.values(P.mem).filter(m=>m.d===day(1)).length;
   $('memory').innerHTML=`<div class="split" aria-hidden="true">${parts.map(([,n,i])=>n?`<i class="m${i}" style="flex-grow:${n}"></i>`:'').join('')}</div><div class="key">${parts.map(([t,n,i])=>`<span><i class="m${i}"></i>${t} <b>${n}</b></span>`).join('')}</div><p>${soon} due tomorrow</p>`;
+  const shakyItems=items.filter(x=>power(x)<3).sort((a,b)=>power(a)-power(b)||(P.weak[b.de]||0)-(P.weak[a.de]||0));
+  const solidItems=items.filter(x=>power(x)>=4).sort((a,b)=>power(b)-power(a));
+  const dueNow=dueItems().length,dueWeek=Object.values(P.mem).filter(m=>m.d>day()&&m.d<=day(7)).length;
+  const weekXp=[-6,-5,-4,-3,-2,-1,0].reduce((n,o)=>n+(o?P.days[day(o)]||0:todayXp()),0);
+  const activeDays=[-6,-5,-4,-3,-2,-1,0].filter(o=>(o?P.days[day(o)]||0:todayXp())>0).length;
+  const dlgDone=Object.keys(P.dlg||{}).length;
+  const delta=P.snap&&P.snap.day<day()&&P.snap.day>=day(-13)
+    ?`<p>Since ${P.snap.day}: solid ${P.snap.solid} to ${solid}, shaky ${P.snap.shaky} to ${shakyItems.length}.</p>`:'';
+  const itemRows=list=>list.slice(0,5).map(x=>`<button class="row" data-de="${esc(x.de)}">${ic(I.spk)}<span><b lang="de">${esc(x.de)}</b><em>${esc(x.en)}</em></span>${mark(x)}</button>`).join('');
+  $('lookback').innerHTML=kn?`
+    <p class="lb-head">${weekXp} XP in 7 days · ${activeDays} active ${activeDays===1?'day':'days'} · ${dlgDone} of ${DIALOGUES.length} dialogues</p>
+    ${delta}
+    <div class="lb-grid">
+      <div><h3>What sticks</h3><p>${solid} solid${solidItems.length?' — strongest right now:':' yet. Review makes it stick.'}</p>${itemRows(solidItems)}</div>
+      <div><h3>What is shaky</h3><p>${shakyItems.length} shaky · ${dueNow} due now · ${dueWeek} due in the next 7 days</p>${itemRows(shakyItems)}</div>
+    </div>
+    <div class="lb-acts">
+      ${dueNow?'<button class="main" data-lb="review">Review what is due</button>':''}
+      ${shakyItems.length?'<button class="main second" data-lb="shaky">Practise the shaky ones</button>':''}
+      ${shakyItems.length?'<button class="main second" data-lb="listen">Listen to the shaky ones</button>':''}
+    </div>`
+    :'<p>Finish a lesson and this fills up: what sticks, what is shaky, and what to do next.</p>';
   $('badges').innerHTML=[['First steps','Finish a lesson',les,1,I.chat],['On a roll','3 days in a row',P.best,3,I.fire],['Full week','7 days in a row',P.best,7,I.fire],['Flawless','A lesson with no mistakes',P.perfect,1,I.star],['Word collector','Learn 50 words and phrases',kn,50,I.book],['Lightning','20 pairs in the rush',P.rush,20,I.bolt],['Halfway','Finish 20 lessons',les,20,I.ok],['Fluent-ish','Finish all 40 lessons',les,40,I.star],['Train ride','Listen for 30 minutes',P.heardTotal/60,30,I.spk],['Solid ground','Get 50 items to Solid',solid,50,I.ok]]
    .map(([t,s,v,g,i])=>`<div class="badge ${v>=g?'got':''}">${ic(i)}<b>${t}</b>${s}${v>=g?'':`<div class="track"><i style="width:${v/g*100}%"></i></div>`}</div>`).join('');
   const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${P.set[k]===v}">${t}</button>`).join('')}</div>`;
   $('set').innerHTML=`<div><p>Daily goal (XP)</p>${seg('goal',[[10,10],[20,20],[30,30],[50,50]])}</div><div><p>German voice</p>${seg('slow',[[0,'Normal'],[1,'Slower']])}</div><div><p>Sound effects</p>${seg('sound',[[1,'On'],[0,'Off']])}</div><div>Offline: <span id="offline"></span></div><div>German: Katja, made with elevenlabs.io. English: Kristin.</div>`;offline()}
+$('lookback').onclick=e=>{const row=e.target.closest('.row'),b=e.target.closest('[data-lb]');
+  if(row)return void speak(row.dataset.de);if(!b)return;
+  const shaky=[...known()].filter(x=>power(x)<3).map(x=>x.de);
+  if(b.dataset.lb==='review')begin('review');
+  else if(b.dataset.lb==='shaky')begin('misses',shaky.slice(0,12));
+  else if(b.dataset.lb==='listen')openListen(shaky.slice(0,60).map(k=>BY[k]),'Shaky words','learn')};
 $('set').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.set[b.dataset.k]=+b.dataset.v;save();me();if(b.dataset.k==='slow')pauseListen(),speak('Ich heiße Harley.')};
 
 /* actions: [{t,s,tag,main,second,f}]; plain ones are list rows, main and second are big buttons */

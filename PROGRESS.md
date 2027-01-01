@@ -12,7 +12,7 @@ v3-muse was better at: crash guards (Harley element/WebGL), heard credit across 
 - Part 0: port the better bits listed above. Tested: see below.
 - Part A: dialogues — 5 scenes (station, bakery, doctor, university office, flat), 48 lines, hear line by line or tap a line, English on/off, take either role and build your lines from tiles, score and best % saved in P.dlg, XP first completion 10–20 then 5. New German listed in NEW_GERMAN.md with source checks. Dialogue voice is the device voice (no recorded clips for new sentences).
 - Part B: sentence builder (8 rounds: template sentences from learned nouns with correct articles + learned phrases) and fill-the-gap (article/verb/noun gaps in those sentences + learned-phrase gaps). Preview from lesson 1 when nothing is learned, with no memory/weak writes. Patterns listed in NEW_GERMAN.md.
-- Part C: weekly look back. Not started yet.
+- Part C: weekly look back on You — 7-day XP/active days/dialogues, what sticks (solid count + strongest five), what is shaky (count, due now/next 7 days, weakest five, tap to hear), next-step buttons (review due, practise shaky, listen to shaky). A weekly snapshot (P.snap) is stored so later weeks can show solid/shaky change; the first week has no delta to show, and current strength lists are labelled right now.
 - Part D: calmer, more expensive, more playful look. Not started yet.
 
 ## Tested / not tested
