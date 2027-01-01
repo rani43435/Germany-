@@ -44,7 +44,7 @@ const DIALOGUES=[
  ['h','Schreiben Sie eine E-Mail an den Professor.','Write an email to the professor.'],
  ['y','Gut, das mache ich heute.','Good, I will do that today.'],
  ['h','Bringen Sie bitte auch Ihren Studierendenausweis mit.','Please also bring your student ID card.'],
- ['y','Alles klar. Vielen Dank!','All clear. Thank you very much!']]},
+ ['y','Alles klar. Vielen Dank!','All right. Thank you very much!']]},
 {id:'flat',t:'Viewing a flat',s:'Rent, extra costs, and when you can move in.',lines:[
  ['h','Guten Tag! Das ist die Wohnung.','Hello! This is the flat.'],
  ['y','Die Wohnung ist hell und ruhig.','The flat is bright and quiet.'],

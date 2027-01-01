@@ -138,19 +138,21 @@ const PEOPLE=new Set(['die Mutter','der Vater','der Bruder','die Schwester','der
 const nounOf=x=>x.de.slice(4),enNoun=x=>x.en.replace(/^the /,'');
 const UNCOUNT=new Set(['coffee','tea','water','milk','sugar','bread','cake','cheese','juice','meat','chicken','fish','salad','soup','rice','money','traffic']);
 const enA=x=>{const en=enNoun(x);return UNCOUNT.has(en)?'some '+en:(/^[aeiou]/.test(en)?'an ':'a ')+en};
+const mass=x=>UNCOUNT.has(enNoun(x)); // no article in German: Das ist Milch
 const accArt=x=>x.de.startsWith('der ')?'den':x.de.slice(0,3);
 const einArt=(x,acc)=>x.de.startsWith('die ')?'eine':acc&&x.de.startsWith('der ')?'einen':'ein';
 function templateSentence(x){const n=nounOf(x),en=enNoun(x),people=PEOPLE.has(x.de);
-  const pats=[[`Das ist ${einArt(x)} ${n}.`,`That is ${enA(x)}.`],[`Wo ist ${x.de}?`,`Where is the ${en}?`],
+  const some=acc=>mass(x)?n:`${einArt(x,acc)} ${n}`;
+  const pats=[[`Das ist ${some()}.`,`That is ${mass(x)?en:enA(x)}.`],[`Wo ist ${x.de}?`,`Where is the ${en}?`],
     ...(x.de==='der Nachbar'?[]:[[`Ich sehe ${accArt(x)} ${n}.`,`I see the ${en}.`]]),
-    ...(people?[]:[[`Ich brauche ${accArt(x)} ${n}.`,`I need the ${en}.`],[`Ich habe ${einArt(x,true)} ${n}.`,`I have ${enA(x)}.`],
-      [`Ich möchte ${einArt(x,true)} ${n}.`,`I would like ${enA(x)}.`]])];
+    ...(people?[]:[[`Ich brauche ${accArt(x)} ${n}.`,`I need the ${en}.`],[`Ich habe ${some(true)}.`,`I have ${enA(x)}.`],
+      [`Ich möchte ${some(true)}.`,`I would like ${enA(x)}.`]])];
   const[de,e]=pick(pats);return{id:x.de,de,en:e}}
 function buildSentence(x,preview){const s=templateSentence(x),a=toks(s.de);
   const pool=[...new Set([...known()].flatMap(y=>toks(y.de)))];
   const extra=shuf(pool.filter(w=>!a.some(t=>t.toLowerCase()===w.toLowerCase()))).slice(0,3);
   return{t:'build',id:s.id,de:s.de,en:s.en,preview,a,tiles:shuf([...a,...extra])}}
-function gapSentence(x,learned,preview){const n=nounOf(x),en=enNoun(x),kind=pick(['article','where','verb','noun']);
+function gapSentence(x,learned,preview){const n=nounOf(x),en=enNoun(x),kind=pick(mass(x)?['where','verb','noun']:['article','where','verb','noun']);
   if(kind==='article'){const a=einArt(x);return{t:'gap',id:x.de,de:`Das ist ${a} ${n}.`,en:`That is ${enA(x)}.`,preview,a,opts:shuf(['ein','eine','einen','der'])}}
   if(kind==='where'){const a=x.de.slice(0,3);return{t:'gap',id:x.de,de:`Wo ist ${a} ${n}?`,en:`Where is the ${en}?`,preview,a,opts:shuf(['der','die','das','den'])}}
   if(kind==='verb'&&!PEOPLE.has(x.de)&&x.de!=='der Nachbar'){const[v,e]=pick([['sehe','see'],['brauche','need'],['habe','have']]);

@@ -50,7 +50,7 @@ Every German sentence added in v4 that is not already a course string in `U` is 
 - **Schreiben Sie eine E-Mail an den Professor.** — Write an email to the professor.
 - **Gut, das mache ich heute.** — Good, I will do that today.
 - **Bringen Sie bitte auch Ihren Studierendenausweis mit.** — Please also bring your student ID card.
-- **Alles klar. Vielen Dank!** — All clear. Thank you very much!
+- **Alles klar. Vielen Dank!** — All right. Thank you very much!
 
 ## Dialogue: Viewing a flat
 
@@ -88,6 +88,9 @@ der → den, ein → einen; die/das/eine/ein stay): https://lingoram.com/learn/g
 - **Ich brauche den/die/das + noun.** — I need the … (not used for people)
 - **Ich habe einen/eine/ein + noun.** — I have a … (not used for people)
 - **Ich möchte einen/eine/ein + noun.** — I would like a … (not used for people)
+- Uncountable nouns (Milch, Wasser, Brot …) take no article in these
+  patterns: Das ist Milch. Ich habe Milch. Ich möchte Milch. The left-out
+  article is never the gap.
 - Gap variants blank the article (ein/eine/einen/der or der/die/das/den),
   the verb (sehe/brauche/habe/möchte) or the noun in the sentences above.
 - Phrase gaps reuse learned course phrases unchanged, with the longest word
