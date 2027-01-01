@@ -58,6 +58,11 @@
  <div id="body"><div class="q"><div class="lslot" id="slotLesson"></div><div id="ask" aria-live="polite"></div></div><div id="ex"></div></div>
  <div id="foot"><p id="fb" hidden></p><button class="main" id="check">Check</button></div>
 </section>
+<section id="scene" hidden>
+ <div class="top"><button id="sceneQuit" aria-label="Leave dialogues"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="scene-head"><h1 id="sceneTitle">Dialogues</h1><p id="sceneSub"></p></div><div class="sslot" id="slotScene"></div></div>
+ <div id="sceneBody"></div>
+ <div id="sceneFoot"></div>
+</section>
 <section id="end" hidden><div class="eslot" id="slotEnd"></div><h1 id="endT">Lesson complete</h1><div class="nums" id="endN"></div><div id="endMiss" hidden></div><button class="main" id="endFix" hidden>Practise the misses</button><button class="main" id="endGo">Continue</button></section>
 </div>
 <div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT"></h2><p id="shP"></p><div id="shActs"></div><button class="link" id="shNo">Not now</button></div></div>
@@ -65,6 +70,7 @@
 <script src="course.js"></script>
 <script src="store.js"></script>
 <script src="audio.js"></script>
+<script src="dialogues.js"></script>
 <script src="listen.js"></script>
 <script src="listen-ui.js"></script>
 <script src="app.js"></script>

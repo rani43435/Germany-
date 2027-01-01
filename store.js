@@ -1,7 +1,7 @@
 /* ---------- progress (same key and ids as the first version) ---------- */
 const KEY='harley-deutsch';
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let P={xp:0,streak:0,best:0,last:'',lessonDay:'',today:0,done:{},weak:{},days:{},perfect:0,rush:0,mem:{},heard:{day:'',sec:0,ids:0,xp:0,seen:[]},heardTotal:0,review:{day:'',n:0},set:{goal:30,sound:1,slow:0,cards:0}};
+let P={xp:0,streak:0,best:0,last:'',lessonDay:'',today:0,done:{},weak:{},days:{},perfect:0,rush:0,mem:{},heard:{day:'',sec:0,ids:0,xp:0,seen:[]},heardTotal:0,review:{day:'',n:0},dlg:{},set:{goal:30,sound:1,slow:0,cards:0}};
 const num=v=>Math.max(0,Math.floor(Number(v))||0),isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 /* memory: P.mem[german]={s:0..5,d:next due day}; GAP[s] is the wait in days after reaching strength s */
 const GAP=[0,1,3,7,14,30],isId=k=>Object.hasOwn(BY,k),secs=v=>{v=Number(v);return v>0&&v<Infinity?v:0};
@@ -34,6 +34,7 @@ function merge(r){if(!r||typeof r!=='object')return;
   for(const k in r.days||{})if(isDay(k))P.days[k]=Math.max(P.days[k]||0,num(r.days[k]));
   if(isDay(r.last)&&!P.days[r.last])P.days[r.last]=num(r.today);
   if(realDay(r.lessonDay)&&r.lessonDay>P.lessonDay)P.lessonDay=r.lessonDay;
+  if(r.dlg&&typeof r.dlg==='object'){P.dlg=P.dlg||{};for(const k in r.dlg)if(/^[a-z]+$/.test(k))P.dlg[k]=Math.max(P.dlg[k]||0,Math.min(100,num(r.dlg[k])))}
   mergeMem(r);mergeHeard(r)}
 try{merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let ref=null;

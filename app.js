@@ -1,9 +1,9 @@
 /* ---------- screens ---------- */
 let view='learn',L=null,cur=null,locked=false,given=null;
 const wide=matchMedia('(min-width:1000px)'),say=t=>{$('talk').textContent=t};
-function place(){$(wide.matches?'side':L?'slotLesson':!$('end').hidden?'slotEnd':view==='listen'&&listenOpen()?'slotListen':'slotHome').append($('harley'))}
+function place(){$(wide.matches?'side':L?'slotLesson':!$('scene').hidden?'slotScene':!$('end').hidden?'slotEnd':view==='listen'&&listenOpen()?'slotListen':'slotHome').append($('harley'))}
 wide.addEventListener('change',place);
-function show(id){for(const s of['learn','listen','practice','words','me','lesson','end'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end';$('nav').hidden=$('bar').hidden=full;miniSync();place()}
+function show(id){for(const s of['learn','listen','practice','words','me','lesson','end','scene'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end'||id==='scene';$('nav').hidden=$('bar').hidden=full;miniSync();place()}
 function next(){for(let u=0;u<U.length;u++)for(let l=0;l<4;l++)if(!P.done[u+'-'+l])return[u,l];return[0,3]}
 function go(v){L=null;view=v;show(v);$('bStreak').textContent=streakNow();$('bXp').textContent=P.xp;
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -38,9 +38,9 @@ $('view3d').onclick=()=>{H().mood('poke');tone([620,840,700],.08);say(pick(LINES
 
 function practice(){const w=Object.keys(P.weak).length,none=!known().size,due=dueItems().length,first='Finish a lesson first';
   $('modes').innerHTML=[['review',I.redo,'Review',none&&!due?first:due?`${due} due`:'All caught up. Practise your weakest instead?',none&&!due],['check',I.ok,'Do I really know it?',none?first:'No hints, one try each',none],['cards',I.book,'Flashcards',none?'Preview the first lesson':'Flip, then be honest'],
-   ['rush',I.bolt,'60-second rush',P.rush?`Your best: ${P.rush} pairs`:'Match as many pairs as you can'],['weak',I.redo,'Fix my mistakes',w?`${w} waiting for you`:'Nothing to fix right now',!w],['listen',I.ear,'Listening','Understand it without reading it'],['art',I.tag,'der, die or das','The bit everyone gets wrong'],['type',I.pen,'Typing','Spell the missing word']]
+   ['dialogues',I.chat,'Dialogues','Train, bakery, doctor, office, flat — then take a role'],['rush',I.bolt,'60-second rush',P.rush?`Your best: ${P.rush} pairs`:'Match as many pairs as you can'],['weak',I.redo,'Fix my mistakes',w?`${w} waiting for you`:'Nothing to fix right now',!w],['listen',I.ear,'Listening','Understand it without reading it'],['art',I.tag,'der, die or das','The bit everyone gets wrong'],['type',I.pen,'Typing','Spell the missing word']]
    .map(([k,i,t,s,off],n)=>`<button class="mode ${n?'':'big'}" data-m="${k}" ${off?'disabled':''}><i class="ico">${ic(i)}</i><span><b>${t}</b><em>${s}</em></span></button>`).join('')}
-$('modes').onclick=e=>{const b=e.target.closest('button');if(b)begin(b.dataset.m)};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='dialogues')return openDialogues();begin(b.dataset.m)};
 
 let filter='All';
 const power=x=>Math.max(0,strength(x.de)); // 0..5 for a learned item

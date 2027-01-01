@@ -26,3 +26,17 @@ async function speak(text,slow){const me=++said,rate=slow?.7:P.set.slow?.78:.95;
 function hush(){said++;clip.pause();try{tts?.stop();speechSynthesis.cancel()}catch(e){}H().talk(false)}
 function tone(fs,len=.12){if(!P.set.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();let t=ac.currentTime;
   for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.2,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.06);t+=len*.8}}catch(e){}}
+
+/* speak any sentence (dialogues have no recorded clips) and resolve when it ends */
+async function speakText(text,lang='de'){const me=++said;H().talk(true);
+  const off=()=>{if(me===said)H().talk(false)};
+  clip.pause();
+  if(lang==='de'){const url=await fetchClip(BY[text]);if(me!==said)return off();
+    if(url){try{clip.src=url;clip.defaultPlaybackRate=clip.playbackRate=P.set.slow?.82:1;
+      await new Promise(res=>{clip.onended=res;clip.play().catch(res);setTimeout(res,8000)});return off()}catch(e){}}}
+  if(tts&&lang==='de'){try{await tts.speak(text,{language:'de',rate:P.set.slow?.78:.95});return off()}catch(e){if(me!==said)return off()}}
+  await new Promise(res=>{try{const s=speechSynthesis;s.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang=lang==='de'?'de-DE':'en-GB';u.rate=P.set.slow?.8:.95;
+    const v=s.getVoices().find(v=>new RegExp('^'+lang,'i').test(v.lang));if(v)u.voice=v;
+    u.onend=u.onerror=res;s.speak(u);setTimeout(res,2500+text.length*110)}catch(e){res()}});
+  off()}
