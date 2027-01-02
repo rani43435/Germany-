@@ -29,3 +29,16 @@ v3-muse was better at: crash guards (Harley element/WebGL), heard credit across 
 - Chapter pictures are 3D renders (pic/*.webp, 600 px), made by tools/pictures.py with Blender as a Python module.
 - harley.js gives the visor one clean colour and smooth normals; the texture had scratches there.
 - Tested in Chromium at 390x844, 360x640 and 1440x900: every screen, morning/day/evening greeting, one full lesson to the end screen with progress saved. Not tested on a real iPhone.
+
+## v6 alive: what the app still lacked next to the Harley website
+
+Both were opened side by side at 390x844 and 1440x900 (the website from its repository, served locally).
+
+1. The website has one stage: fog, light and Harley share a canvas behind the text. The app had a small canvas in a box and a CSS gradient that never moves.
+2. Harley travels on the website and comments on each chapter. In the app she scrolled away with the top and the rest of Learn was silent.
+3. The chapter objects were pictures: same angle always, no light that changes, no life.
+4. The website gives each chapter a screen and a big light title. The app's chapters 2 to 10 were small rows with a bold title, like a list.
+5. Line icons everywhere (nav, rings, Practice, badges, speaker on every word) made the other screens look like a template.
+6. Practice had a gradient card, Words and You were plain lists; Harley was not on any of them.
+7. Screens cut from one to the next, and a lesson ended on three numbers.
+8. On desktop the app was three narrow columns and did not use its width.
