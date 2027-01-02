@@ -253,7 +253,7 @@ function drawCard(open){given={open};const en=!!P.set.cards,g=`<b lang="de">${es
   const st=strength(cur.de);
   $('ex').innerHTML=`<div id="cards"><div class="seg"><button data-front="0" aria-pressed="${!en}">German first</button><button data-front="1" aria-pressed="${en}">English first</button></div><div id="card" role="button" tabindex="0">${en?x:g}${open?'<hr>'+(en?g:x)+(st>=0?`<small>${strengthLabel(st)} · strength ${st} of 5</small>`:'<small>Preview</small>'):'<small>Tap to flip</small>'}</div><div class="two"><button class="opt" data-got="0" ${open?'':'disabled'}>Not yet</button><button class="opt" data-got="1" ${open?'':'disabled'}>Got it</button></div></div>`}
 function flip(){const open=!given.open;drawCard(open);$('card').focus({preventScroll:true});if(open&&P.set.cards)speak(cur.de)}
-function gotCard(ok){if(cur.preview){L.tried++;if(ok)L.right++}else grade(cur.id,ok);tone(ok?[660,880]:[330,250],.07);H().mood(ok?'happy':'sad');L.i++;step()}
+function gotCard(ok){if(cur.preview){L.tried++;if(ok)L.right++}else grade(cur.id,ok);if(!ok)tone([330,250],.07);H().mood(ok?'happy':'sad');L.i++;step()}
 let drag=null;
 $('ex').addEventListener('pointerdown',e=>{const c=e.target.closest('#card');if(!c||e.target.closest('button')||!e.isPrimary)return;drag={c,x:e.clientX,y:e.clientY,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}});
 $('ex').addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){const dx=e.clientX-drag.x;drag.c.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`}});
@@ -274,14 +274,14 @@ $('ex').onclick=e=>{const b=e.target.closest('button');if(!b||!cur||!L)return;co
     if(!s||('g'in s.dataset)===g){s?.classList.remove('sel');b.classList.add('sel');given.sel=b;return}
     s.classList.remove('sel');given.sel=null;const ok=s.dataset.m===d.m;
     for(const x of[s,b]){x.classList.add(ok?'ok':'bad');setTimeout(()=>{x.classList.remove('ok','bad');if(ok)x.classList.add('gone')},rush?200:400)}
-    if(ok){L.pairs++;tone([620,820],.07);if(rush)$('ask').querySelector('b').textContent=L.pairs+' pairs';if(!--given.left)rush?setTimeout(()=>{if(L){L.i++;step()}},260):result(true)}else{tone([260],.12);H().mood('sad')}}};
+    if(ok){L.pairs++;if(rush)$('ask').querySelector('b').textContent=L.pairs+' pairs';if(!--given.left)rush?setTimeout(()=>{if(L){L.i++;step()}},260):result(true)}else{tone([260],.12);H().mood('sad')}}};
 const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase().replace(/[.,!?]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss'),plain=s=>norm(s).replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u');
 /* one graded answer; only the first one per item and round counts for memory */
 function grade(id,ok){L.tried++;L.combo=ok?L.combo+1:0;if(!L.seen[id]){L.seen[id]=1;memAnswer(id,ok)}
   if(ok){L.right++;if(!L.miss[id]&&P.weak[id]&&--P.weak[id]<=0)delete P.weak[id]}else{L.miss[id]=1;P.weak[id]=2}save()}
 function result(ok,note){locked=true;const c=cur;
   if(c.t!=='match'){if(c.preview){L.tried++;if(ok)L.right++}else grade(c.id,ok);if(!ok&&L.u!=='check'&&!c.preview)L.q.push(c)}
-  H().mood(ok?'happy':'sad');tone(ok?[660,880,1100]:[330,250],.1);$('foot').className=ok?'ok':'bad';$('fb').hidden=false;
+  H().mood(ok?'happy':'sad');if(!ok)tone([330,250],.1);$('foot').className=ok?'ok':'bad';$('fb').hidden=false;
   $('fb').innerHTML=esc(ok&&L.combo&&L.combo%5===0?`${L.combo} in a row. Show-off.`:pick(ok?LINES.ok:LINES.bad))+(c.t==='match'?'':`<span>${note||''}<bdi lang="de">${esc(c.de)}</bdi><br>${esc(c.en)}</span>`);
   $('ex').querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===c.a)x.classList.add('ok');else if(x.classList.contains('sel'))x.classList.add('bad')});
   $('check').textContent='Continue';$('check').disabled=false;if(c.t!=='match'&&!(ok&&c.t==='pick'))speak(c.de)}

@@ -63,7 +63,7 @@ Both were opened side by side at 390x844 and 1440x900 (the website from its repo
 - Scrolling Learn: about 11 frames a second without a GPU. The app's own code takes 1 to 4 ms of each frame; about 27 draw calls.
 - Not tested: a real iPhone or Safari, real frame rate on a GPU, listening with the phone locked (its code did not change), the look of lusion.co (the page opened but stayed on its loading screen: its files come from a host the build machine cannot reach).
 
-- Taps are silent: nav, chapters, options, word tiles and poking Harley. Only right, wrong and finished make a sound.
+- Taps are silent: nav, chapters, options, word tiles and poking Harley. A right answer is silent too. Only wrong and finished make a sound.
 
 ### Review before publishing (2 Jan 2027, evening)
 

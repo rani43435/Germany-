@@ -77,7 +77,7 @@ function checkRole(){const[who,de,en]=DG.d.lines[DG.i];
   DG.tried++;if(ok)DG.right++;DG.checked=true;
   const fb=$('dlgFb');fb.hidden=false;fb.className='dlg-fb '+(ok?'ok':'bad');
   fb.innerHTML=`${esc(ok?pick(LINES.ok):pick(LINES.bad))}<span><bdi lang="de">${esc(de)}</bdi><br>${esc(en)}</span>`;
-  H().mood(ok?'happy':'sad');tone(ok?[660,880]:[330,250],.09);speakText(de,'de');
+  H().mood(ok?'happy':'sad');if(!ok)tone([330,250],.09);speakText(de,'de');
   $('dlgCheck').textContent='Continue';$('sceneBody').scrollTop=$('sceneBody').scrollHeight}
 /* three lines worth keeping: they join the review list as new, due tomorrow */
 function keepHTML(d){const items=dlgReview(d),all=items.every(x=>P.mem[x.de]);
@@ -101,7 +101,7 @@ function finishDialogue(){const d=DG.d,n=DG.tried||1,acc=DG.right/n,score=Math.r
 
 $('sceneBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.id==='dlgKeepBtn'&&DG){memLearn(dlgReview(DG.d));save();$('dlgKeep').innerHTML=keepHTML(DG.d);tone([660,880],.09);return say('Kept. I will ask you tomorrow.')}
+  if(b.id==='dlgKeepBtn'&&DG){memLearn(dlgReview(DG.d));save();$('dlgKeep').innerHTML=keepHTML(DG.d);return say('Kept. I will ask you tomorrow.')}
   if(b.dataset.dlg)return openDialogue(b.dataset.dlg);
   if(b.dataset.en!==undefined&&DG){DG.english=b.dataset.en==='1';return renderDialogue()}
   if(b.dataset.say!==undefined&&DG){stopDialogue();const i=+b.dataset.say;DG.i=i;renderDialogue();
