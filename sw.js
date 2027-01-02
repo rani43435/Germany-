@@ -3,7 +3,7 @@
 const VERSION='1';
 const PREFIX='harley-v3-',CACHE=PREFIX+VERSION; // other sites on the same github.io address keep their own caches
 const PAGES=['./','index.html','app.css','course.js','dialogue-data.js','store.js','audio.js','dialogues.js','listen.js','listen-ui.js','app.js','harley.js','objects.js'];
-const VOICE=['extra',...Array.from({length:10},(_,i)=>'unit-'+i),...Array.from({length:10},(_,i)=>'en-'+i)].map(n=>`voice/${n}.json`);
+const VOICE=['extra','dialogues',...Array.from({length:10},(_,i)=>'unit-'+i),...Array.from({length:10},(_,i)=>'en-'+i)].map(n=>`voice/${n}.json`);
 const MODEL=['harley.glb','chapters.glb'],ICONS=['apple-touch-icon.png','harley-icon.png',...['hello','coffee','table','euro','bag','train','lost','snail','home','uni'].map(n=>`pic/${n}.webp`)];
 const FONTS=['fonts.googleapis.com','fonts.gstatic.com'],CDN=['cdn.jsdelivr.net',...FONTS];
 const WAIT=3000;
