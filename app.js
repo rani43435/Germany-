@@ -152,7 +152,19 @@ const toks=s=>s.replace(/[.,!?]/g,'').split(' ');
 const POOL=[...new Set(ALL.filter(y=>y.k==='p').flatMap(y=>toks(y.de)))];
 const build=(x,listen)=>{const a=toks(x.de),low=a.map(s=>s.toLowerCase());return{t:'build',...base(x),listen,a,tiles:shuf([...a,...shuf(POOL.filter(s=>!low.includes(s.toLowerCase()))).slice(0,3)])}};
 const blank=x=>{const a=toks(x.de);return{t:'blank',...base(x),a:a.reduce((m,s)=>s.length>m.length?s:m)}};
-const gap=x=>{const b=blank(x),n=b.a.length,o=shuf(POOL.filter(s=>s.toLowerCase()!==b.a.toLowerCase()&&!x.de.includes(s)&&(s[0]===s[0].toUpperCase())===(b.a[0]===b.a[0].toUpperCase()))).sort((p,q)=>Math.abs(p.length-n)-Math.abs(q.length-n)).slice(0,3);return{...b,t:'gap',opts:shuf([b.a,...o])}};
+/* the words of the course sentences by what they can do in a sentence; capitals count (nouns are the capitals left over) */
+const KIND={};[
+  'heiße wohne spreche möchte habe trinke nehme finde schaue suche verstehe lerne studiere','heißt kommst möchtest bist machst',
+  'geht kostet schmeckt fährt fällt funktioniert wohnt kocht hat ist','trinken empfehlen zahlen anprobieren umsteigen helfen wiederholen gehen arbeiten erklären verlaufen',
+  'links rechts geradeaus weit allein schwierig fertig klein hoch krank teuer spät alt heiß frei gut','heute morgen gern zusammen allein nur ganz bisschen',
+  'zwei drei fünf zehn zwanzig','dieser welchem mein eine einen der den','Brauchen Haben Können Muss Kann Fährt Gehen Ist',
+  'Harley Frankfurt Dieburg Berlin Deutsch','Zusammen Langsamer Vielen Freut Ohne Nur Dann Bis Zum Mit Wie Wo Was Wann Woher Von Ich Wir Es Mir Das Der Die Den Dieser Ein Eine Einen Mein Meine Zwei An Sie'
+].forEach((l,i)=>l.split(' ').forEach(w=>KIND[w]??=i));
+const kind=w=>KIND[w]??(w[0]===w[0].toUpperCase()?'noun':'rest');
+/* three wrong words for a gap: the same kind first (learned ones before others), about as long */
+function wrongWords(x,a,from){const fit=l=>shuf(l.filter(s=>s.toLowerCase()!==a.toLowerCase()&&!toks(x.de).includes(s)&&(s[0]===s[0].toUpperCase())===(a[0]===a[0].toUpperCase()))).sort((p,q)=>Math.abs(p.length-a.length)-Math.abs(q.length-a.length));
+  const same=l=>fit(l.filter(s=>kind(s)===kind(a)));return[...new Set([...shuf(same(from).slice(0,5)),...shuf(same(POOL).slice(0,5)),...fit(from),...fit(POOL)])].slice(0,3)}
+const gap=x=>{const b=blank(x);return{...b,t:'gap',opts:shuf([b.a,...wrongWords(x,b.a,POOL)])}};
 const hasArt=x=>/^(der|die|das) /.test(x.de),art=x=>({t:'art',...base(x),a:x.de.slice(0,3)});
 const match=xs=>({t:'match',pairs:xs.map(x=>[x.de,x.en])});
 /* type the whole German word; another word with the same English is right too */
@@ -195,11 +207,7 @@ function gapSentence(x,learned,preview){const n=nounOf(x),en=enNoun(x),kind=pick
   const others=shuf(learned.filter(y=>hasArt(y)&&y.de!==x.de)).slice(0,3).map(nounOf);
   return{t:'gap',id:x.de,de:`Ich sehe ${accArt(x)} ${n}.`,en:`I see the ${en}.`,preview,a:n,opts:shuf([n,...others])}}
 function gapPhrase(x,learned,preview){const b=blank(x);
-  const pool=[...new Set(learned.filter(y=>y.k==='p').flatMap(y=>toks(y.de)))];
-  const o=shuf(pool.filter(s=>s.toLowerCase()!==b.a.toLowerCase()&&!x.de.includes(s)&&
-    (s[0]===s[0].toUpperCase())===(b.a[0]===b.a[0].toUpperCase())))
-    .sort((p,q)=>Math.abs(p.length-b.a.length)-Math.abs(q.length-b.a.length)).slice(0,3);
-  return{...b,t:'gap',preview,opts:shuf([b.a,...o])}}
+  return{...b,t:'gap',preview,opts:shuf([b.a,...wrongWords(x,b.a,learned.filter(y=>y.k==='p').flatMap(y=>toks(y.de)))])}}
 /* u is a unit number, or the name of a mode; then l holds what the mode needs */
 function make(u,l){
   if(u==='review'){const d=dueItems();return shuf((d.length?d:weakest()).slice(0,15)).map(byStrength)}
