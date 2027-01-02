@@ -1,7 +1,7 @@
 /* ---------- dialogues: short real-life scenes with Harley ----------
    Read and hear them line by line, then take one role and build your lines.
    Every new German sentence is listed in NEW_GERMAN.md with its source check.
-   Lines are spoken with the device voice (no recorded clips for these yet).
+   Lines are recorded (voice/dialogues.json, two speakers); a line without a clip uses the device voice.
    The lines live in dialogue-data.js. */
 
 let DG=null;
@@ -37,7 +37,7 @@ async function playDialogue(){if(!DG)return;const token=++DG.token;DG.playing=tr
   for(let i=0;i<DG.d.lines.length;i++){if(!DG||DG.token!==token)return;
     DG.i=i;renderDialogue();
     document.querySelector(`[data-line="${i}"]`)?.scrollIntoView({block:'center',behavior:'smooth'});
-    H().mood('look');await speakText(DG.d.lines[i][1],'de');
+    H().mood('look');await speakText(DG.d.lines[i][1],'de',DG.d.lines[i][0]);
     await new Promise(r=>setTimeout(r,350))}
   if(DG&&DG.token===token){DG.playing=false;DG.i=-1;renderDialogue();say('Your turn. Take a role.')}}
 function stopDialogue(){if(DG){DG.token++;DG.playing=false;DG.i=-1}hush();if(DG&&DG.mode==='read')renderDialogue()}
@@ -57,7 +57,7 @@ async function roleStep(){const d=DG.d;
     $('sceneBody').innerHTML=`<div class="dlg">${past}${lineHTML(d,DG.i,{cls:'now'})}</div>`;
     $('sceneFoot').innerHTML='<button class="main" id="dlgNext">Continue</button>';
     $('sceneBody').scrollTop=$('sceneBody').scrollHeight;
-    const token=DG.token;await speakText(de,'de');
+    const token=DG.token;await speakText(de,'de',who);
     if(DG&&DG.token===token&&DG.mode==='role')$('dlgNext')?.focus({preventScroll:true});
     return}
   DG.tiles=roleTiles(de);DG.answer=[];DG.checked=false;
@@ -77,7 +77,7 @@ function checkRole(){const[who,de,en]=DG.d.lines[DG.i];
   DG.tried++;if(ok)DG.right++;DG.checked=true;
   const fb=$('dlgFb');fb.hidden=false;fb.className='dlg-fb '+(ok?'ok':'bad');
   fb.innerHTML=`${esc(ok?pick(LINES.ok):pick(LINES.bad))}<span><bdi lang="de">${esc(de)}</bdi><br>${esc(en)}</span>`;
-  H().mood(ok?'happy':'sad');tone(ok?[660,880]:[330,250],.09);speakText(de,'de');
+  H().mood(ok?'happy':'sad');tone(ok?[660,880]:[330,250],.09);speakText(de,'de',who);
   $('dlgCheck').textContent='Continue';$('sceneBody').scrollTop=$('sceneBody').scrollHeight}
 /* three lines worth keeping: they join the review list as new, due tomorrow */
 function keepHTML(d){const items=dlgReview(d),all=items.every(x=>P.mem[x.de]);
@@ -105,7 +105,7 @@ $('sceneBody').addEventListener('click',e=>{
   if(b.dataset.dlg)return openDialogue(b.dataset.dlg);
   if(b.dataset.en!==undefined&&DG){DG.english=b.dataset.en==='1';return renderDialogue()}
   if(b.dataset.say!==undefined&&DG){stopDialogue();const i=+b.dataset.say;DG.i=i;renderDialogue();
-    speakText(DG.d.lines[i][1],'de').then(()=>{if(DG&&!DG.playing){DG.i=-1;renderDialogue()}});return}
+    speakText(DG.d.lines[i][1],'de',DG.d.lines[i][0]).then(()=>{if(DG&&!DG.playing){DG.i=-1;renderDialogue()}});return}
   if(b.dataset.t!==undefined&&DG&&DG.mode==='role'&&!DG.checked){const i=+b.dataset.t;
     DG.answer=DG.answer.includes(i)?DG.answer.filter(x=>x!==i):[...DG.answer,i];
     $('ans').innerHTML=DG.answer.map(j=>`<button class="tile" data-t="${j}">${esc(DG.tiles[j])}</button>`).join('');
