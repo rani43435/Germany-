@@ -47,7 +47,7 @@ Both were opened side by side at 390x844 and 1440x900 (the website from its repo
 
 - harley.js is one stage behind the page (#stage). It draws the fog, Harley and the objects; the page only keeps empty places (`[data-obj]`, `.perch`, `.slot`) and the stage reads where they are. Objects off screen are not drawn; the fog alone runs at about 12 frames a second.
 - chapters.glb is made by tools/models.py from the shapes in tools/pictures.py, without rendering. Every moving part is its own node. objects.js holds the materials and one motion per object.
-- Harley glides between places: top of Learn, each chapter, the opened chapter, lesson, end, and the title of every other screen. On phones she keeps to the right margin while she travels.
+- Harley glides between places: top of Learn, each chapter, the opened chapter, lesson, end, and the title of every other screen. On phones she keeps to the right margin while she travels; on a wide page she folds into a small light while she crosses the text and opens again where she lands.
 - Without WebGL the pic/*.webp pictures and the flat face stay. With reduced motion nothing flies or moves by itself.
 - Line icons are gone from the nav, the rings, Practice, Words and the badges. Practice opens with the number of words due; a lesson ends with the chapter's object, its progress line and one sentence you can now say.
 - If a phone cannot keep up, the stage lowers its own resolution (not below 1.25x).
@@ -61,4 +61,4 @@ Both were opened side by side at 390x844 and 1440x900 (the website from its repo
 - Moving parts checked against each other through each motion (tools/models.py output): none cut into another that they do not already touch at rest.
 - Also looked at: rush, check-up, result with misses, dialogue reading, role and result, player and mini player. Dialogues now scroll to your line (the code scrolled the wrong element before).
 - Scrolling Learn: about 11 frames a second without a GPU. The app's own code takes 1 to 4 ms of each frame; about 27 draw calls.
-- Not tested: a real iPhone or Safari, real frame rate on a GPU, listening with the phone locked (its code did not change), lusion.co (not reachable from the build machine).
+- Not tested: a real iPhone or Safari, real frame rate on a GPU, listening with the phone locked (its code did not change), the look of lusion.co (the page opened but stayed on its loading screen: its files come from a host the build machine cannot reach).

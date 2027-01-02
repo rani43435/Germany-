@@ -651,7 +651,7 @@ body .screen,body #nav,body .bar{transition:opacity .4s}
 @media(min-width:1000px){.bar::before{inset:0 -60px -34px;background:linear-gradient(#0d0a16b3,#0d0a1666 55%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}}
 /* Listen: Play stays bright above the fade at the foot of the page */
 @media(max-width:999px){#listen{position:relative;z-index:2}.go::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:#0f0b1bf2;pointer-events:none}}
-@media(min-width:1000px){.go{background:none}.go::before{content:"";position:absolute;z-index:-1;inset:0 -30px -80px;background:#150f26;pointer-events:none;
+@media(min-width:1000px){.go{background:none}.go::before{content:"";position:absolute;z-index:-1;inset:0 -30px -80px;background:#1f1640;pointer-events:none;
  -webkit-mask:linear-gradient(transparent,#000 56px),linear-gradient(90deg,transparent,#000 50px calc(100% - 50px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 56px),linear-gradient(90deg,transparent,#000 50px calc(100% - 50px),transparent);mask-composite:intersect}
  #practice .ptitle{padding-bottom:44px}}
 /* a result with misses: the list needs the room, so the title steps back */

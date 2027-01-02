@@ -106,7 +106,7 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();page.classList
 canvas.addEventListener('webglcontextrestored',()=>{page.classList.add('has-stage');if(ready)page.classList.add('has-harley');if(Object.keys(objs).length)page.classList.add('has-objects');fogAt=-9;still=0});
 
 /* ---------- one frame ---------- */
-const LAG=.0016;const H1=new Glide(3.1);let chapter=null,fogAt=-9,still=0,scrollV=0,lastTop=0,lastY=0,amb=1,hp=0,op=0,T=0,last=0,slow=0,ahead=-1,glance=4;
+const LAG=.0016;const H1=new Glide(3.1);let chapter=null,fogAt=-9,still=0,scrollV=0,lastTop=0,lastY=0,amb=1,hp=0,op=0,T=0,last=0,slow=0,ahead=-1,glance=4,small=1;
 const AMB={learn:1,end:1.1,listen:.62,practice:.62,words:.5,me:.6,lesson:.42,scene:.42};
 function frame(now){requestAnimationFrame(frame);
   const now0=performance.now(),raw=(now-last)/1000;last=now;if(document.hidden)return;const dt=min(raw,.05);T+=dt;
@@ -137,11 +137,13 @@ function frame(now){requestAnimationFrame(frame);
     if(spot){const f=min(spot.height,spot.width/.74)*unit/2.122;H1.to(X(spot.left+spot.width/2),Y(spot.top+spot.height/2),f,who+(perch?'':home.parentNode.parentNode.id),dt)}
     const speed=Math.hypot(H1.v[0],H1.v[1]);fly+=(ease(speed/2.6)-fly)*min(1,dt*5);
     const edge=s==='learn'&&!wide.matches?fly*.3:0; // between two chapters she keeps to the margin
+    /* on a wide page the way leads across the text: she folds into a small light and opens again where she lands */
+    small+=((wide.matches&&Math.hypot(H1.o[0],H1.o[1])/unit>70?.05:1)-small)*min(1,dt*(small<.99&&Math.hypot(H1.o[0],H1.o[1])/unit<=70?4:13));
     rig.visible=!!on||abs(H1.o[1])>.05&&!!spot;
     if(rig.visible){drawn++;mt+=dt;
       const pop=calm?1:born<1.1?1-Math.pow(1-born/1.1,3)*cos(born/1.1*7):1;
       const bob=calm?0:sin(T*1.6)*.03;
-      rig.scale.setScalar(max(.001,H1.p[2]*pop*(1-fly*.14)));rig.position.set(H1.p[0]+edge,H1.p[1],0);
+      rig.scale.setScalar(max(.001,H1.p[2]*pop*small*(1-fly*.14)));rig.position.set(H1.p[0]+edge,H1.p[1],0);
       /* look: the eyes lead, the head follows. She watches what the object is doing and looks back at you now and then */
       let tx=mouse.px<0?0:clamp((mouse.px-(rig.position.x/unit+W/2))/260,-1,1),ty=mouse.px<0?0:clamp(-(mouse.py-(Hh/2-rig.position.y/unit))/260,-1,1),near=0;
       const fo=focus&&objs[focus];glance-=dt;if(glance<-1.3)glance=3.2+Math.random()*3;
