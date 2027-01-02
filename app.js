@@ -139,7 +139,12 @@ $('shActs').onclick=e=>{const b=e.target.closest('button');if(b){const a=shActs[
 $('shNo').onclick=shut;$('veil').onclick=e=>{if(e.target.id==='veil'||e.target.closest('#sheetStage'))shut()};
 
 /* ---------- build exercises ---------- */
-function others(x,f,n){const pool=ALL.filter(y=>y.k===x.k&&y.de!==x.de&&y.en!==x.en),out=[];for(const y of[...shuf(pool.filter(y=>y.u===x.u)),...shuf(pool.filter(y=>y.u!==x.u))]){if(!out.includes(y[f]))out.push(y[f]);if(out.length===n)break}return out}
+/* wrong options must look like the right one: a question among questions, a noun with its article among nouns, a verb
+   among verbs, about as long, from the nearest units. Otherwise the shape gives the answer away. */
+const shape=x=>x.k==='p'?x.de.endsWith('?'):/^(the|to) /.exec(x.en)?.[1]||'';
+function others(x,f,n){const far=y=>Math.abs(y.u-x.u)+(Math.abs(y[f].length-x[f].length)>10?2:0);
+  const pool=shuf(ALL.filter(y=>y.k===x.k&&y.de!==x.de&&y.en!==x.en&&shape(y)===shape(x))).sort((a,b)=>far(a)-far(b));
+  return[...new Set(pool.map(y=>y[f]))].filter(o=>o!==x[f]).slice(0,n)}
 const base=x=>({id:x.de,de:x.de,en:x.en});
 const toEn=(x,listen)=>({t:'pick',...base(x),listen,f:'en',opts:shuf([x.en,...others(x,'en',3)]),a:x.en});
 const toDe=x=>({t:'pick',...base(x),f:'de',opts:shuf([x.de,...others(x,'de',3)]),a:x.de});
@@ -236,7 +241,7 @@ $('ask').onclick=e=>{const b=e.target.closest('[data-s]');if(b&&cur)speak(cur.de
 const mute=c=>c.listen?`<button class="link" data-mute>Can't listen now</button>`:'';
 function draw(){const c=cur,E=$('ex');
   if(c.t==='new'){c.tip?ask("Harley's tip",c.tip,0,1):ask('New for you','Tap each one to hear it.',0,1);E.innerHTML=`<div class="new">${c.items.map(x=>`<button data-de="${esc(x[0])}">${ic(I.spk)}<span><b lang="de">${esc(x[0])}</b><em>${esc(x[1])}</em></span></button>`).join('')}</div>`}
-  if(c.t==='pick'){c.f==='de'?ask('How do you say this?',c.en):c.listen?ask('What did you hear?','',1):ask('What does this mean?',c.de,1);E.innerHTML=`<div class="opts">${c.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`+mute(c)}
+  if(c.t==='pick'){c.f==='de'?ask('How do you say this?',c.en):c.listen?ask('What did you hear?','',1):ask('What does this mean?',c.de,1);E.innerHTML=`<div class="opts">${c.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o.replace(/[.!]$/,''))}</button>`).join('')}</div>`+mute(c)}
   if(c.t==='art'){ask('der, die or das?',c.en);E.innerHTML=`<p class="sent"><u>____</u> ${esc(c.de.slice(4))}</p><div class="opts three">${['der','die','das'].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
   if(c.t==='build'){c.listen?ask('Build what you hear','',1):ask('Say it in German',c.en);given=[];E.innerHTML=`<div id="ans"></div><div class="tiles">${c.tiles.map((s,i)=>`<button class="tile" data-t="${i}">${esc(s)}</button>`).join('')}</div>`+mute(c)}
   if(c.t==='gap'){ask('Pick the missing word',c.en);const i=c.de.indexOf(c.a);E.innerHTML=`<p class="sent">${esc(c.de.slice(0,i))}<u>_____</u>${esc(c.de.slice(i+c.a.length))}</p><div class="opts gaps">${c.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
