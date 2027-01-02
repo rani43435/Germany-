@@ -17,8 +17,8 @@ A German learning app (A1) for English speakers, taught by Harley.
 
 - `index.html`, `app.css`, `app.js`: screens and exercises
 - `course.js`: the course (`U`; the German text is the id of saved progress) and Harley's lines
-- `store.js`: progress and memory, `audio.js`: voices, `dialogues.js`: the scenes, `listen.js` and `listen-ui.js`: the player, `harley.js`: the 3D robot, `sw.js`: offline (raise `VERSION` when voice or model files change)
-- `harley.glb`: Harley's 3D model
+- `store.js`: progress and memory, `audio.js`: voices, `dialogues.js`: the scenes, `listen.js` and `listen-ui.js`: the player, `harley.js`: the stage behind the page with the 3D robot, `objects.js`: the chapter objects and their motion, `sw.js`: offline (raise `VERSION` when voice or model files change)
+- `harley.glb`: Harley's 3D model, `chapters.glb`: the ten chapter objects (made by `tools/models.py`)
 - `voice/`: German clips, one file per unit (voice: Katja, made with [ElevenLabs](https://elevenlabs.io)), and English clips `en-*` (Piper voice Kristin, public domain)
 - `apple-touch-icon.png`, `harley-icon.png` (1024 px): app icon, `thumb.jpg`: cover picture
 

@@ -13,9 +13,11 @@ function leave(e,dir){gone?.();if(still.matches)return;const r=e.getBoundingClie
   const t=setTimeout(()=>gone?.(),280);gone=()=>{clearTimeout(t);gone=null;e.classList.remove('leaving');e.inert=false;e.removeAttribute('style')}}
 function show(id){const old=document.body.dataset.s,dir=Math.sign(ORDER.indexOf(id)-ORDER.indexOf(old));
   if(old&&old!==id){leave($(old),dir);$(id).style.setProperty('--dir',dir)}
-  for(const s of['learn','listen','practice','words','me','lesson','end','scene'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end'||id==='scene';$('nav').hidden=$('bar').hidden=full;document.body.dataset.s=id;miniSync();place();navMark()}
+  for(const s of['learn','listen','practice','words','me','lesson','end','scene'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end'||id==='scene';$('nav').hidden=$('bar').hidden=full;document.body.dataset.s=id;$('bar').classList.toggle('over',$(id).scrollTop>24);miniSync();place();navMark()}
 /* the light pill under the current tab slides to it */
 function navMark(){const b=$('nav').querySelector(`[data-v="${view}"]`);if(!b||$('nav').hidden)return;Object.assign($('navOn').style,{width:b.offsetWidth+'px',height:b.offsetHeight+'px',transform:`translate(${b.offsetLeft}px,${b.offsetTop}px)`})}
+/* once a screen has moved, the top bar gets a dark veil so nothing shows through its words */
+$('app').addEventListener('scroll',e=>{if(e.target.classList?.contains('screen'))$('bar').classList.toggle('over',e.target.scrollTop>24)},true);
 addEventListener('resize',navMark);document.fonts?.ready.then(navMark);
 function next(){for(let u=0;u<U.length;u++)for(let l=0;l<4;l++)if(!P.done[u+'-'+l])return[u,l];return[0,3]}
 function snapshot(){const items=[...known()],solid=items.filter(x=>power(x)>=4).length,
