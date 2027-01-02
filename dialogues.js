@@ -107,7 +107,7 @@ $('sceneBody').addEventListener('click',e=>{
   if(b.dataset.say!==undefined&&DG){stopDialogue();const i=+b.dataset.say;DG.i=i;renderDialogue();
     speakText(DG.d.lines[i][1],'de').then(()=>{if(DG&&!DG.playing){DG.i=-1;renderDialogue()}});return}
   if(b.dataset.t!==undefined&&DG&&DG.mode==='role'&&!DG.checked){const i=+b.dataset.t;
-    DG.answer=DG.answer.includes(i)?DG.answer.filter(x=>x!==i):[...DG.answer,i];tone([500],.05);
+    DG.answer=DG.answer.includes(i)?DG.answer.filter(x=>x!==i):[...DG.answer,i];
     $('ans').innerHTML=DG.answer.map(j=>`<button class="tile" data-t="${j}">${esc(DG.tiles[j])}</button>`).join('');
     document.querySelectorAll('#sceneBody .tiles .tile').forEach(x=>x.classList.toggle('used',DG.answer.includes(+x.dataset.t)));
     $('dlgCheck').disabled=!DG.answer.length}});

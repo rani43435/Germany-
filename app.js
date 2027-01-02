@@ -27,7 +27,7 @@ function topBar(){const n=streakNow();$('bStreak').textContent=n;$('bDays').text
 function go(v){L=null;view=v;snapshot();show(v);topBar();
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   ({learn,listen,practice,words,me})[v]();say(v==='learn'?(P.xp?pick(LINES.hi):"Hi, I'm Harley. Let's speak German."):pick(LINES[v]))}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b){tone([520],.05);go(b.dataset.v);$(view).scrollTop=0}};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.v);$(view).scrollTop=0}};
 
 const allDone=()=>U.every((_,u)=>[0,1,2,3].every(l=>P.done[u+'-'+l]));
 const ring=f=>`<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="fill" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${f>0?Math.min(100,f*100):0} 200"/>${f>=1?'<path d="m12 18.500 4 4 8-9"/>':''}</svg>`;
@@ -55,8 +55,8 @@ function unitSheet(u){const kn=learnedIn(u),acts=[0,1,2,3].map(l=>{const st=less
   sheet(U[u].t,U[u].s,acts,'Not now',u)}
 function lessonSheet(u,l){const name=l===3?'Unit review':'Lesson '+(l+1);
   sheet(`${U[u].t}: ${name}`,'You finished this one. What now?',[{t:'Do it again',main:1,f:()=>begin(u,l)},{t:'Practise it harder',second:1,f:()=>begin('hard',{u,l})},{t:'Listen to it',second:1,f:()=>openListen(slice(u,l),`${U[u].t}: ${name}`)}],'Not now',u)}
-const poke=()=>{H().mood('poke');tone([620,840,700],.08)};
-$('units').onclick=e=>{const b=e.target.closest('.chapter');if(b){if(b.classList.contains('with')&&e.target.closest('.perch')){b.querySelector('.say').textContent=pick(LINES.poke);return poke()}tone([520,660],.06);unitSheet(+b.dataset.u)}};
+const poke=()=>{H().mood('poke')};
+$('units').onclick=e=>{const b=e.target.closest('.chapter');if(b){if(b.classList.contains('with')&&e.target.closest('.perch')){b.querySelector('.say').textContent=pick(LINES.poke);return poke()}unitSheet(+b.dataset.u)}};
 $('todayRows').onclick=e=>{const k=e.target.closest('button')?.dataset.go;if(!k)return;
   if(k==='lesson')return begin(...next());if(k==='review')return begin('review');
   const kn=known();openListen(kn.size?ALL.filter(x=>kn.has(x)):slice(0,0),kn.size?"Everything I've learned":'Preview: '+U[0].t)};
@@ -267,8 +267,8 @@ $('ex').onclick=e=>{const b=e.target.closest('button');if(!b||!cur||!L)return;co
   if(d.got)return gotCard(d.got==='1');
   if('mute'in d){cur.listen=false;$('check').disabled=true;return draw()}
   if(d.k){const t=$('typed');t.value+=d.k;t.oninput();t.focus();return}
-  if(d.o!==undefined){given=d.o;$('ex').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));$('check').disabled=false;if(cur.f==='de')speak(given);else tone([500],.05);return}
-  if(d.t!==undefined){const i=+d.t;given=given.includes(i)?given.filter(x=>x!==i):[...given,i];tone([500],.05);$('ans').innerHTML=given.map(j=>`<button class="tile" data-t="${j}">${esc(cur.tiles[j])}</button>`).join('');
+  if(d.o!==undefined){given=d.o;$('ex').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));$('check').disabled=false;if(cur.f==='de')speak(given);return}
+  if(d.t!==undefined){const i=+d.t;given=given.includes(i)?given.filter(x=>x!==i):[...given,i];$('ans').innerHTML=given.map(j=>`<button class="tile" data-t="${j}">${esc(cur.tiles[j])}</button>`).join('');
     $('ex').querySelectorAll('.tiles .tile').forEach(x=>x.classList.toggle('used',given.includes(+x.dataset.t)));$('check').disabled=!given.length;return}
   if(d.m!==undefined){if(b.classList.contains('gone')||b.classList.contains('ok'))return;const rush=L.u==='rush',g='g'in d,s=given.sel;if(g&&!rush)speak(d.m);
     if(!s||('g'in s.dataset)===g){s?.classList.remove('sel');b.classList.add('sel');given.sel=b;return}
