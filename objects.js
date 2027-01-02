@@ -8,7 +8,7 @@ const hop=(m,len)=>m>0&&m<len?4*(m/len)*(1-m/len):0; // thrown and caught: a par
 const hold=(m,a,b,c)=>m<a?ease(m/a):m<b?1:1-ease((m-b)/c); // in, stay, back
 
 /* colours are linear, the same numbers as the pictures */
-const TONE={ivory:[.93,.9,.97],violet:[.3,.125,1],lav:[.6,.46,1],deep:[.085,.04,.26],ink:[.008,.006,.018],glow:[.55,.42,1],lamp:[.3,.125,1]};
+const TONE={ivory:[.93,.9,.97],violet:[.3,.125,1],lav:[.6,.46,1],deep:[.1,.048,.32],ink:[.008,.006,.018],glow:[.55,.42,1],lamp:[.3,.125,1]};
 /* violet stays violet: Khronos neutral tone mapping in place of ACES, and soft shadows also dim the reflections */
 function finish(s){
   s.fragmentShader=s.fragmentShader
@@ -38,7 +38,7 @@ const MOVE={
   coffee(t,m,p,d){const w=exp(-m*.9)*sin(m*5)*.05;d(p.heart,{rz:sin(t*.5)*.22+w*3});for(let i=0;i<3;i++){const u=p['steam'+i].mist.uniforms;u.t.value=t+i*3.1;u.ph.value=i*2.1;u.grow.value=1+.22*hold(m,1.2,3,2)}},
   table(t,m,p,d){const h=hop(m,1.25);d(p.pretzel,{z:h*.75+sin(t*1.2)*.012+.012,rz:TAU*ease((m-.2)/.85)*(m<1.25?1:0),rx:-h*.22});
     const k=hop(m-.9,.6);d(p.fork,{rz:sin(t*.7)*.018-k*.05,z:k*.1});d(p.knife,{rz:sin(t*.7+1)*.018+k*.05,z:k*.1})},
-  euro(t,m,p,d){d(p.coin,{rz:sin(t*.6)*.26+(m<2.6?TAU*2*out(m/2.6):0),z:sin(t*1.1)*.035});for(let i=0;i<4;i++)d(p['c'+i],{z:hop(m-1.5-i*.05,.42)*.05*i})},
+  euro(t,m,p,d){d(p.coin,{rz:sin(t*.6)*.26+(m<2.6?TAU*2*out(m/2.6):0),z:sin(t*1.1)*.035});for(let i=0;i<4;i++)d(p['c'+i],{z:hop(m-1.5,.42)*.05*i})},
   bag(t,m,p,d){const k=hold(m,.7,1.5,.8);d(p.card,{z:sin(t*1.2)*.05+k*.42,y:-k*.2,rx:sin(t*.9)*.03-k*.16,rz:sin(t*.7)*.035,ry:k*.14});
     const w=exp(-m*1.3)*sin(m*7)*.1;d(p.h0,{rx:sin(t*1.1)*.03+w});d(p.h1,{rx:sin(t*1.1+.8)*.03+w*.8})},
   train(t,m,p,d){const a=1+2.2*exp(-m*1.1);d(p.car,{x:sin(t*17)*.006*a,z:abs(sin(t*8.5))*.011*a,ry:sin(t*9.3)*.0045*a,rx:sin(t*6.1)*.0035*a});

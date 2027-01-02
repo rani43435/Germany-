@@ -10,7 +10,8 @@ const home=document.getElementById('view3d'),learnEl=document.getElementById('le
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,wide=matchMedia('(min-width:1000px)');
 const {sin,cos,abs,min,max,exp,PI}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),ease=u=>{u=clamp(u);return u*u*(3-2*u)};
 const canvas=document.createElement('canvas');canvas.id='stage';canvas.setAttribute('aria-hidden','true');
-let R=null;try{R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){}
+/* ask with a spare canvas first: three.js writes errors to the console when there is no WebGL 2 */
+let R=null;try{if(document.createElement('canvas').getContext('webgl2'))R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){}
 if(R){
 document.body.prepend(canvas);
 let dpr=min(devicePixelRatio||1,2);
@@ -66,7 +67,7 @@ window.harley={talk(v){talking=v},mood(m){mood=m;mt=0;
   if(m==='happy'){sv-=4;both=.8}
   if(m==='party'){sv-=5;both=1.8;if(!calm)spin=PI*2;puff()}
   if(m==='look')wave=1},
-  stats:{fps:60,drawn:0,where:'home'}};
+  stats:{fps:60,ms:0,drawn:0,where:'home'}};
 const S=window.harley.stats;
 /* a few lights that drift off when she is poked or pleased */
 const PN=22,pp=new Float32Array(PN*3),pv=[];let pl=0;const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
@@ -92,7 +93,7 @@ loader.load('harley.glb',g=>{const root=g.scene;
   root.scale.multiplyScalar(k);root.position.sub(c.multiplyScalar(k));body.add(root);ready=true;wave=1;still=0;page.classList.add('has-harley')},undefined,()=>{});
 
 /* ---------- the chapter objects ---------- */
-let objs={};const V=new THREE.Vector3(),gaze=new THREE.Vector3();
+const SIZE={table:.84,train:.95,snail:.95};let objs={};const V=new THREE.Vector3(),gaze=new THREE.Vector3();
 loader.load('chapters.glb',g=>{objs=makeObjects(g,studio);
   for(const n in objs){const o=objs[n];o.g=new Glide(5);o.show=0;o.on=0;o.turn=null;o.at.visible=false;scene.add(o.at);if(calm)o.still()}
   page.classList.add('has-objects');still=0},undefined,()=>{});
@@ -105,10 +106,10 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();page.classList
 canvas.addEventListener('webglcontextrestored',()=>{page.classList.add('has-stage');if(ready)page.classList.add('has-harley');if(Object.keys(objs).length)page.classList.add('has-objects');fogAt=-9;still=0});
 
 /* ---------- one frame ---------- */
-const LAG=.0016;const H1=new Glide(3.1);let chapter=null,fogAt=-9,still=0,scrollV=0,lastTop=0,lastY=0,amb=1,hp=0,op=0,T=0,last=0,slow=0,ahead=0,glance=4;
+const LAG=.0016;const H1=new Glide(3.1);let chapter=null,fogAt=-9,still=0,scrollV=0,lastTop=0,lastY=0,amb=1,hp=0,op=0,T=0,last=0,slow=0,ahead=-1,glance=4;
 const AMB={learn:1,end:1.1,listen:.62,practice:.62,words:.5,me:.6,lesson:.42,scene:.42};
 function frame(now){requestAnimationFrame(frame);
-  const raw=(now-last)/1000;last=now;if(document.hidden)return;const dt=min(raw,.05);T+=dt;
+  const now0=performance.now(),raw=(now-last)/1000;last=now;if(document.hidden)return;const dt=min(raw,.05);T+=dt;
   S.fps+=((1/max(raw,.001))-S.fps)*.05;
   /* a phone that cannot keep up gets a slightly softer picture instead of a slow one */
   if(raw>.024&&raw<.2)slow++;else slow=max(0,slow-2);if(slow>70&&dpr>1.25&&!S.sharp){dpr=max(1.25,dpr-.25);slow=0;size()}
@@ -170,7 +171,7 @@ function frame(now){requestAnimationFrame(frame);
 
   for(const n in objs){const o=objs[n],q=places[n];
     if(q){const{r}=q;if(o.show<.01){o.g.who=undefined;o.g.o=[0,0,0];o.g.v=[0,0,0]}
-      o.g.to(X(r.left+r.width/2),Y(r.top+r.height/2),min(r.width,r.height)*unit*.94,q.e.closest('#sheetStage,#end,.chapter')?.id||'page',dt);
+      o.g.to(X(r.left+r.width/2),Y(r.top+r.height/2),min(r.width,r.height)*unit*.9*(SIZE[n]||1),q.e.closest('#sheetStage,#end,.chapter')?.id||'page',dt);
       o.prog=(r.top+r.height/2)/Hh-.5;if(q.e!==o.place){o.place=q.e;if(!q.e.closest('.chapter'))o.start()}}
     o.show+=((q?1:0)-o.show)*min(1,dt*(q?4.5:9));if(calm)o.show=q?1:0;
     const seen=o.show>.02&&abs(o.g.p[1])-o.g.p[2]*.75<Hh*unit/2;o.at.visible=seen;if(!seen)continue;drawn++;
@@ -197,7 +198,7 @@ function frame(now){requestAnimationFrame(frame);
   if(calm&&still&&moving&&now-still<60&&!talking)return;
   still=now;
   if(T-fogAt>.12||fogAt<0){fogAt=T;const f=fog.material.uniforms;f.t.value=calm?0:T;f.sc.value=s==='learn'?top/Hh:0;R.setRenderTarget(fogRT);R.render(fog,flat);R.setRenderTarget(null)}
-  R.clear();R.render(back,flat);R.render(scene,cam);
+  R.clear();R.render(back,flat);R.render(scene,cam);S.calls=R.info.render.calls;S.triangles=R.info.render.triangles;S.ms+=(performance.now()-now0-S.ms)*.05;
   if(!canvas.classList.contains('on')){canvas.classList.add('on');page.classList.add('has-stage')}}
 
 /* small acting, one per chapter */

@@ -1,7 +1,7 @@
 """The ten chapter objects as one small GLB for the live scene (chapters.glb). No rendering.
 Needs `pip install bpy` and Unbounded Bold as /tmp/unb.ttf.
 Run: python3 tools/models.py OUT.glb
-Then: npx gltfpack -i OUT.glb -o chapters.glb -cc -kn -km -vp 13 -vn 9 -vc 8
+Then: npx gltfpack -i OUT.glb -o chapters.glb -cc -kn -km -vp 12 -vn 8 -vc 8
 Shapes and sizes come from pictures.py. Every moving part is its own node "<object>.<part>" with its origin at the
 point it turns around. Soft contact shadows are measured with rays and stored as vertex colours."""
 import bpy,bmesh,math,os,sys,random
@@ -12,15 +12,20 @@ import pictures as P
 from pictures import ext,rp,rect,lathe,prof,disc,ball,tube,box,text
 C=bpy.context;D=bpy.data
 N=52;_l=P.lathe
-def lathe(prof,k,loc=(0,0,0),rot=(0,0,0),n=N):return _l(prof,k,loc,rot,min(n,N))
+def lathe(prof,k,loc=(0,0,0),rot=(0,0,0),n=N):
+    q=[prof[0]] # rings on the flat parts, for the soft shadow
+    for a,b in zip(prof,prof[1:]):m=max(1,round(math.dist(a,b)/.16));q+=[(a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m) for i in range(1,m+1)]
+    return _l(q,k,loc,rot,min(n,N))
 P.lathe=lathe
 def prof(pts,_p=P.prof):
     q=_p(pts);out=[q[0]];i=1 # 11 points per corner are for close renders; 4 are enough here
     while i<len(q)-1:out+=[q[i],q[i+3],q[i+7],q[i+10]];i+=11
     return out+[q[-1]]
 P.prof=prof
+FINE=[0] # the snail is all curves: closer segments there
 def ball(r,k,loc,sc=(1,1,1),m=10):
-    o=_l([(r*math.sin(math.pi*i/m),-r*math.cos(math.pi*i/m)) for i in range(m+1)],k,loc,n=18);o.scale=sc;return o
+    if FINE[0]:m=20;r*=.985 if sc==(1,1,1) and r>.06 else 1
+    o=_l([(r*math.sin(math.pi*i/m),-r*math.cos(math.pi*i/m)) for i in range(m+1)],k,loc,n=40 if FINE[0] else 18);o.scale=sc;return o
 P.ball=ball
 PARTS=[] # (name, objects, frame matrix, pivot, parent)
 def rotm(loc=(0,0,0),rot=(0,0,0)):return Matrix.Translation(loc)@Euler([math.radians(a) for a in rot]).to_matrix().to_4x4()
@@ -68,7 +73,7 @@ def euro():
         coin(1.25,'violet',(0,0,0),(90,0,0));text('€',1.35,'ivory',(0,-.11,0));text('€',1.35,'ivory',(0,.11,0),(90,0,180))
 def bag():
     with part('bag'):ext(rp([(-1.15,-1.2,.16),(1.15,-1.2,.16),(.95,.75,.1),(-.95,.75,.1)],6),1.0,.1,'violet')
-    for i,y in enumerate((-.42,.42)):
+    for i,y in enumerate((-.3,.3)):
         with part(f'h{i}',(0,y,.62)):tube([(-.42,y,.55),(-.42,y,1.05),(0,y,1.48),(.42,y,1.05),(.42,y,.55)],.075,'ivory')
     with part('card',frame=rotm((.35,-.82,-.5),(-6,-12,0))):
         ext(rect(1.5,.95,.14),.09,.035,'ivory');ext(rect(1.5,.2,.01),.02,.004,'ink',(0,-.046,.2));ext(rect(.28,.22,.05),.03,.01,'lav',(-.45,-.05,-.12))
@@ -79,7 +84,7 @@ def train():
         ext(rect(1.5,.7,.2),.14,.05,'ink',(0,-.5,.26));ext(rect(1.0,.32,.1),.1,.03,'ink',(0,-.5,.9));text('+20',.25,'glow',(0,-.57,.9),depth=.02,bev=.002)
         ext(rect(1.62,.17,.05),.1,.03,'violet',(0,-.49,-.24))
         for i in range(3):
-            for s in(-1,1):ext(rect(.72,.55,.13),.1,.04,'ink',(s*.94,.55+i*.92,.36),(90,0,90))
+            for s in(-1,1):ext(rect(.72,.55,.13),.1,.04,'ink',(s*.94,.5+i*.82,.36),(90,0,90))
         for s in(-1,1):ext(rect(2.9,.16,.04),.08,.02,'violet',(s*.94,1.25,-.24),(90,0,90))
         box(1.55,2.9,.35,.1,'deep',(0,1.2,-.95),seg=3)
     with part('lamps',(0,-.5,-.48),parent='car'):
@@ -133,26 +138,30 @@ def material(k):
     m=D.materials.get('m_'+k)
     if not m:m=D.materials.new('m_'+k);m.use_nodes=True;n=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED');a=m.node_tree.nodes.new('ShaderNodeVertexColor');a.layer_name='ao';m.node_tree.links.new(a.outputs[0],n.inputs['Base Color'])
     return m
+def grid(me,axes):
+    """cut flat parts on an even grid, so the soft shadow on them is smooth"""
+    bm=bmesh.new();bm.from_mesh(me);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0004)
+    for a in range(axes):
+        lo=min(v.co[a] for v in bm.verts);hi=max(v.co[a] for v in bm.verts);n=min(16,int((hi-lo)/.15));no=Vector([int(i==a) for i in range(3)])
+        for i in range(1,n if hi-lo>.5 else 0):bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],dist=.0005,plane_co=no*(lo+(hi-lo)*i/n),plane_no=no)
+    bm.to_mesh(me);bm.free()
 def bake_mesh(objs,mat):
     """modifiers and curves to one mesh in scene space, flat faces cut finely enough to carry a soft shadow"""
     for o in objs:
         c=o.data
         if o.type=='FONT':c.resolution_u=3;c.bevel_resolution=1
         elif o.type=='CURVE':
-            c.bevel_resolution=3 if c.dimensions=='2D' else 4;c.resolution_u=max(2,round(44/max(1,len(c.splines[0].bezier_points))))
+            c.bevel_resolution=3 if c.dimensions=='2D' else 10 if FINE[0] else 7 if o.name.startswith('t') and len(c.splines[0].bezier_points)==11 else 4;c.resolution_u=max(2,round((120 if FINE[0] else 72)/max(1,len(c.splines[0].bezier_points))))
     C.view_layer.update();dg=C.evaluated_depsgraph_get();bm=bmesh.new();names=[]
     for o in objs:
         e=o.evaluated_get(dg);me=e.to_mesh();k=o.data.materials[0].name
         if k not in names:names.append(k)
-        t=me.copy();e.to_mesh_clear();t.transform(mat@o.matrix_world);n=len(bm.faces);bm.from_mesh(t);bm.faces.ensure_lookup_table()
-        for f in bm.faces[n:]:f.material_index=names.index(k);f.tag=o.type!='FONT' and k not in SOFT
+        t=me.copy();e.to_mesh_clear()
+        if k not in SOFT and(o.type=='CURVE' and o.data.dimensions=='2D' or o.modifiers and o.modifiers[0].type=='BEVEL'):grid(t,2 if o.type=='CURVE' else 3)
+        t.transform(mat@o.matrix_world);n=len(bm.faces);bm.from_mesh(t);bm.faces.ensure_lookup_table()
+        for f in bm.faces[n:]:f.material_index=names.index(k)
         D.meshes.remove(t)
     bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0004)
-    for _ in range(3): # only the large flat faces are cut; round parts are fine enough already
-        bmesh.ops.triangulate(bm,faces=bm.faces);bm.normal_update()
-        long={e for f in bm.faces if f.tag and f.calc_area()>.03 for e in f.edges if e.calc_length()>.5}
-        if not long:break
-        bmesh.ops.subdivide_edges(bm,edges=list(long),cuts=1)
     bmesh.ops.triangulate(bm,faces=bm.faces)
     me=D.meshes.new('x');bm.to_mesh(me);bm.free();me.shade_smooth();me.set_sharp_from_angle(angle=math.radians(48))
     for k in names:me.materials.append(material(k))
@@ -173,16 +182,16 @@ def shade(me,tree,names):
             else:
                 q=n.to_track_quat('Z','Y');o=me.vertices[v].co+n*.012;s=w=0
                 for r in RAYS:
-                    h=tree.ray_cast(o,q@r,1.1);w+=r.z
-                    if h[0] is not None:s+=r.z*(1-h[3]/1.1)**.8
-                a=cache[key]=max(.22,1-s/w*1.15)
+                    h=tree.ray_cast(o,q@r,.8);w+=r.z
+                    if h[0] is not None and(h[3]>.09 or not FINE[0]):s+=r.z*(1-h[3]/.8)**.8
+                a=cache[key]=max(.34,1-s/w*1.15)
             at.data[li].color=(a,a,a,1)
 def main(out):
     todo=[]
     for name,f in S.items():
         for o in list(C.scene.collection.objects):
             if not o.name.startswith('out|'):D.objects.remove(o)
-        PARTS.clear();P.M.clear();f();C.view_layer.update();meshes=[]
+        PARTS.clear();P.M.clear();FINE[0]=name =='snail';f();C.view_layer.update();meshes=[]
         for pn,objs,frame,pivot,parent in PARTS:meshes.append((pn,frame,pivot,parent,*bake_mesh(objs,frame)))
         V=[];F=[] # steam and smoke throw no shadow
         for pn,frame,pivot,parent,me,names in meshes:
