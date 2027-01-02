@@ -1,14 +1,28 @@
 /* ---------- screens ---------- */
 let view='learn',L=null,cur=null,locked=false,given=null;
 const wide=matchMedia('(min-width:1000px)'),say=t=>{$('talk').textContent=t};
-function place(){$(wide.matches?'side':L?'slotLesson':!$('scene').hidden?'slotScene':!$('end').hidden?'slotEnd':view==='listen'&&listenOpen()?'slotListen':'slotHome').append($('harley'))}
-wide.addEventListener('change',place);
-function show(id){for(const s of['learn','listen','practice','words','me','lesson','end','scene'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end'||id==='scene';$('nav').hidden=$('bar').hidden=full;document.body.dataset.s=id;miniSync();place()}
+/* Harley stands in one of the places of the page; harley.js flies her to it */
+const SLOT={learn:'slotHome',listen:'slotSetup',practice:'slotPractice',words:'slotWords',me:'slotMe',lesson:'slotLesson',scene:'slotScene',end:'slotEnd'};
+function place(){const s=document.body.dataset.s;$(wide.matches&&s!=='learn'&&s!=='end'?'side':s==='listen'&&listenOpen()?'slotListen':SLOT[s]||'slotHome').append($('harley'))}
+wide.addEventListener('change',()=>{place();navMark()});
+/* the old screen stays a moment and fades while the new one comes in from the side it lies on */
+const still=matchMedia('(prefers-reduced-motion: reduce)'),ORDER=['learn','listen','practice','words','me','scene','lesson','end'];
+let gone=null;
+function leave(e,dir){gone?.();if(still.matches)return;const r=e.getBoundingClientRect(),a=$('app').getBoundingClientRect();
+  Object.assign(e.style,{top:r.top-a.top+'px',left:r.left-a.left+'px',width:r.width+'px',height:r.height+'px'});e.style.setProperty('--dir',dir);e.classList.add('leaving');e.inert=true;
+  const t=setTimeout(()=>gone?.(),280);gone=()=>{clearTimeout(t);gone=null;e.classList.remove('leaving');e.inert=false;e.removeAttribute('style')}}
+function show(id){const old=document.body.dataset.s,dir=Math.sign(ORDER.indexOf(id)-ORDER.indexOf(old));
+  if(old&&old!==id){leave($(old),dir);$(id).style.setProperty('--dir',dir)}
+  for(const s of['learn','listen','practice','words','me','lesson','end','scene'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end'||id==='scene';$('nav').hidden=$('bar').hidden=full;document.body.dataset.s=id;miniSync();place();navMark()}
+/* the light pill under the current tab slides to it */
+function navMark(){const b=$('nav').querySelector(`[data-v="${view}"]`);if(!b||$('nav').hidden)return;Object.assign($('navOn').style,{width:b.offsetWidth+'px',height:b.offsetHeight+'px',transform:`translate(${b.offsetLeft}px,${b.offsetTop}px)`})}
+addEventListener('resize',navMark);document.fonts?.ready.then(navMark);
 function next(){for(let u=0;u<U.length;u++)for(let l=0;l<4;l++)if(!P.done[u+'-'+l])return[u,l];return[0,3]}
 function snapshot(){const items=[...known()],solid=items.filter(x=>power(x)>=4).length,
   shaky=items.filter(x=>power(x)<3).length;
   if(!P.snap||P.snap.day<day(-6)){P.snap={day:day(),solid,shaky,known:items.length};save()}}
-function go(v){L=null;view=v;snapshot();show(v);$('bStreak').textContent=streakNow();$('bXp').textContent=P.xp;
+function topBar(){const n=streakNow();$('bStreak').textContent=n;$('bDays').textContent=n===1?'day':'days';$('bXp').textContent=P.xp}
+function go(v){L=null;view=v;snapshot();show(v);topBar();
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   ({learn,listen,practice,words,me})[v]();say(v==='learn'?(P.xp?pick(LINES.hi):"Hi, I'm Harley. Let's speak German."):pick(LINES[v]))}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tone([520],.05);go(b.dataset.v);$(view).scrollTop=0}};
@@ -20,32 +34,40 @@ function learn(){const[nu,nl]=next(),t=todayXp(),g=P.set.goal,due=dueItems().len
   const hour=new Date().getHours();$('greet').innerHTML=hour<11?'Guten<br>Morgen.':hour<18?'Guten<br>Tag.':'Guten<br>Abend.';document.querySelector('.hero').classList.toggle('low',hour<11||hour>17);
   $('goalBar').style.width=Math.min(100,t/g*100)+'%';
   $('goalText').textContent=t>=g?`Goal reached: ${t} XP`:`${t} of ${g} XP`;
-  $('todayRows').innerHTML=[['lesson',les?1:0,'Learn',les?'Done':all?'All finished':`Lesson ${nl+1}`,I.book],
-    ['review',(P.review.day===day()?P.review.n:0)+due?(P.review.day===day()?P.review.n:0)/((P.review.day===day()?P.review.n:0)+due):mem?1:0,'Review',due?due+' due':mem?'All clear':'After a lesson',I.redo,!mem],
-    ['listen',sec/300,'Listen',sec>=300?'Done':`${Math.floor(sec/60)} of 5 min`,I.ear]]
-    .map(([k,f,h,p,i,off])=>`<button data-go="${k}" ${off?'disabled':''}><i class="dial">${ring(f)}${f>=1?'':ic(i)}</i><b>${h}</b><em>${p}</em></button>`).join('');
+  const back=P.review.day===day()?P.review.n:0;
+  $('todayRows').innerHTML=[['lesson',les?1:0,'Learn',les?'Done today':all?'All finished':`Lesson ${nl+1} of 4`,nl+1],
+    ['review',back+due?back/(back+due):mem?1:0,'Review',due?'due now':mem?'All clear':'After a lesson',due||0,!mem],
+    ['listen',sec/300,'Listen',sec>=300?'Done today':'of 5 minutes',Math.floor(sec/60)]]
+    .map(([k,f,h,p,n,off])=>`<button data-go="${k}" ${off?'disabled':''}><i class="dial">${ring(f)}${f>=1?'':`<u>${n}</u>`}</i><b>${h}</b><em>${p}</em></button>`).join('');
   $('start').textContent=due>=8?(due>15?`Review 15 of ${due} due items`:`Review ${due} due items`):all?`Repeat ${U[nu].t}, lesson ${nl+1}`:P.xp?`Next: ${U[nu].t}, lesson ${nl+1}`:'Start the first lesson';
   $('units').innerHTML=U.map((u,i)=>{const it=inUnit(i),solid=it.filter(x=>strength(x.de)>=4).length,st=[0,1,2,3].map(l=>lessonState(i,l)),n=st.filter(x=>x==='done').length;
     const now=!allDone()&&st.includes('current');
-    return`<button class="chapter ${now?'cur':''}" data-u="${i}" aria-haspopup="dialog" aria-label="${esc(`${u.t}. ${u.s}. ${n} of 4 lessons done, ${solid} of ${it.length} solid`)}"><img class="pic" src="${PIC[i]}" alt="" width="600" height="600" ${i>1?'loading="lazy"':''} decoding="async"><span class="no">${String(i+1).padStart(2,'0')}</span><b>${u.t}</b><em>${u.s}</em><span class="steps">${st.map(x=>`<i class="${x}"></i>`).join('')}</span><small>${n===4?`${solid} of ${it.length} solid`:n?`${n} of 4 lessons`:'4 lessons'}</small></button>`}).join('')}
+    return`<button class="chapter ${now?'cur':''}" data-u="${i}" aria-haspopup="dialog" aria-label="${esc(`${u.t}. ${u.s}. ${n} of 4 lessons done, ${solid} of ${it.length} solid`)}"><span class="stage">${obj(i,i>1)}<i class="perch"></i><span class="say">${esc(LINES.see[i])}</span></span><span class="txt"><span class="no">${String(i+1).padStart(2,'0')}</span><b>${u.t}</b><em>${u.s}</em><span class="steps">${st.map(x=>`<i class="${x}"></i>`).join('')}</span><small>${n===4?`${solid} of ${it.length} solid`:now?`Lesson ${nl+1} is next`:n?`${n} of 4 lessons`:'4 lessons'}</small></span></button>`}).join('')}
+/* an empty place for a 3D chapter object; the picture shows until the model is there, or when there is no WebGL */
+const obj=(u,lazy)=>`<span class="obj3" data-obj="${NAME[u]}"><img class="pic" src="${PIC[u]}" alt="" width="600" height="600" ${lazy?'loading="lazy"':''} decoding="async"></span>`;
+const setObj=(e,u)=>{e.hidden=u===undefined;if(u===undefined)return e.removeAttribute('data-obj');e.dataset.obj=NAME[u];e.querySelector('img').src=PIC[u]};
 function lessonState(u,l){const[nu,nl]=next();return P.done[u+'-'+l]?'done':u===nu&&l===nl?'current':'open'}
 function unitSheet(u){const kn=learnedIn(u),acts=[0,1,2,3].map(l=>{const st=lessonState(u,l);
     return{t:l===3?'Unit review':'Lesson '+(l+1),s:l===3?'Everything from this unit, mixed':slice(u,l).slice(0,3).map(x=>x.de).join(', '),tag:{done:'Done',current:'Next',open:'Not yet'}[st],f:()=>st==='done'?lessonSheet(u,l):begin(u,l)}});
   if(kn.length)acts.push({t:'Practise this unit',main:1,f:()=>begin('unit',u)},{t:'Listen to this unit',second:1,f:()=>openListen(kn,U[u].t)});
-  sheet(U[u].t,U[u].s,acts)}
+  sheet(U[u].t,U[u].s,acts,'Not now',u)}
 function lessonSheet(u,l){const name=l===3?'Unit review':'Lesson '+(l+1);
-  sheet(`${U[u].t}: ${name}`,'You finished this one. What now?',[{t:'Do it again',main:1,f:()=>begin(u,l)},{t:'Practise it harder',second:1,f:()=>begin('hard',{u,l})},{t:'Listen to it',second:1,f:()=>openListen(slice(u,l),`${U[u].t}: ${name}`)}])}
-$('units').onclick=e=>{const b=e.target.closest('.chapter');if(b){tone([520,660],.06);unitSheet(+b.dataset.u)}};
+  sheet(`${U[u].t}: ${name}`,'You finished this one. What now?',[{t:'Do it again',main:1,f:()=>begin(u,l)},{t:'Practise it harder',second:1,f:()=>begin('hard',{u,l})},{t:'Listen to it',second:1,f:()=>openListen(slice(u,l),`${U[u].t}: ${name}`)}],'Not now',u)}
+const poke=()=>{H().mood('poke');tone([620,840,700],.08)};
+$('units').onclick=e=>{const b=e.target.closest('.chapter');if(b){if(b.classList.contains('with')&&e.target.closest('.perch')){b.querySelector('.say').textContent=pick(LINES.poke);return poke()}tone([520,660],.06);unitSheet(+b.dataset.u)}};
 $('todayRows').onclick=e=>{const k=e.target.closest('button')?.dataset.go;if(!k)return;
   if(k==='lesson')return begin(...next());if(k==='review')return begin('review');
   const kn=known();openListen(kn.size?ALL.filter(x=>kn.has(x)):slice(0,0),kn.size?"Everything I've learned":'Preview: '+U[0].t)};
 $('start').onclick=()=>dueItems().length>=8?begin('review'):begin(...next());
-$('view3d').onclick=()=>{H().mood('poke');tone([620,840,700],.08);say(pick(LINES.poke))};
+$('view3d').onclick=()=>{poke();say(pick(LINES.poke))};
 
-function practice(){const w=Object.keys(P.weak).length,none=!known().size,due=dueItems().length,first='Finish a lesson first';
-  $('modes').innerHTML=[['review',I.redo,'Review',none&&!due?first:due?`${due} due`:'All caught up. Practise your weakest instead?',none&&!due],['check',I.ok,'Do I really know it?',none?first:'No hints, one try each',none],['cards',I.book,'Flashcards',none?'Preview the first lesson':'Flip, then be honest'],
-   ['dialogues',I.chat,'Dialogues','Ten real scenes, then take a role'],['builder',I.pen,'Sentence builder','New sentences from words you know'],['gaps',I.tag,'Fill the gap','The missing word, from your own words'],['rush',I.bolt,'60-second rush',P.rush?`Your best: ${P.rush} pairs`:'Match as many pairs as you can'],['weak',I.redo,'Fix my mistakes',w?`${w} waiting for you`:'Nothing to fix right now',!w],['listen',I.ear,'Listening','Understand it without reading it'],['art',I.tag,'der, die or das','The bit everyone gets wrong'],['type',I.pen,'Typing','Spell the missing word']]
-   .map(([k,i,t,s,off],n)=>`<button class="mode ${n?'':'big'}" data-m="${k}" ${off?'disabled':''}><i class="ico">${ic(i)}</i><span><b>${t}</b><em>${s}</em></span></button>`).join('')}
+function practice(){const w=Object.keys(P.weak).length,none=!known().size,due=dueItems().length,first='After your first lesson';
+  const row=([k,t,s,off])=>`<button class="mode" data-m="${k}" ${off?'disabled':''}><span><b>${t}</b><em>${s}</em></span></button>`;
+  $('modes').innerHTML=`<button class="mode big" data-m="review" ${none&&!due?'disabled':''}><u>${due}</u><span><b>${due===1?'word is due':'words are due'}</b><em>${none&&!due?'Finish a lesson and its words come back here.':due?'Review them before they fade':'All caught up. Practise your weakest instead'}</em></span></button>`
+   +[['Be honest',[['check','Do I really know it?',none?first:'No hints, one try each',none],['cards','Flashcards',none?'Preview the first lesson':'Flip, then be honest'],['weak','Fix my mistakes',w?`${w} waiting for you`:'Nothing to fix right now',!w]]],
+    ['Say something',[['dialogues','Dialogues','Ten real scenes, then take a role'],['builder','Sentence builder','New sentences from words you know'],['gaps','Fill the gap','The missing word, from your own words']]],
+    ['Quick rounds',[['rush','60-second rush',P.rush?`Your best: ${P.rush} pairs`:'Match as many pairs as you can'],['listen','Listening','Understand it without reading it'],['art','der, die or das','The bit everyone gets wrong'],['type','Typing','Spell the missing word']]]]
+   .map(([h,l])=>`<section><h2 class="sec">${h}</h2>${l.map(row).join('')}</section>`).join('')}
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='dialogues')return openDialogues();begin(b.dataset.m)};
 
 let filter='All';
@@ -55,10 +77,13 @@ function words(){const kn=known();$('chips').innerHTML=['All','Learned','Shaky',
   const q=$('q').value.trim().toLowerCase(),fits=x=>(!q||(x.de+' '+x.en).toLowerCase().includes(q))&&(filter==='All'||(filter==='Learned'?kn.has(x):filter==='Shaky'?kn.has(x)&&power(x)<3:P.weak[x.de])),shown=ALL.filter(fits);
   /* without a filter or a search, play only what is learned */
   const play=(filter==='All'&&!q?shown.filter(x=>kn.has(x)):shown).slice(0,60),title=q?`Words: ${$('q').value.trim()}`:{All:"Everything I've learned",Learned:'Learned words',Shaky:'Shaky words',Mistakes:'My mistakes'}[filter];
+  $('wordsSum').textContent=`${kn.size} of ${ALL.length} are yours`;
   $('playThese').hidden=!play.length;$('playThese').onclick=()=>openListen(play,title,'learn');
-  $('list').innerHTML=U.map((u,i)=>{const r=shown.filter(x=>x.u===i);return r.length?`<div class="group"><h3>${u.t}</h3>${r.map(x=>`<button class="row" data-de="${esc(x.de)}">${ic(I.spk)}<span><b lang="de">${esc(x.de)}</b><em>${esc(x.en)}</em></span>${kn.has(x)?mark(x):''}</button>`).join('')}</div>`:''}).join('')||`<p class="empty">${q?'No match. Try another spelling.':filter==='Learned'||(filter==='Shaky'&&!kn.size)?'Finish a lesson and its words show up here.':filter==='Shaky'?'Nothing shaky right now.':'No mistakes to review.'}</p>`}
+  $('list').innerHTML=U.map((u,i)=>{const r=shown.filter(x=>x.u===i);return r.length?`<div class="group"><h3>${u.t}</h3>${r.map(x=>`<button class="row" data-de="${esc(x.de)}"><span><b lang="de">${esc(x.de)}</b><em>${esc(x.en)}</em></span>${kn.has(x)?mark(x):''}</button>`).join('')}</div>`:''}).join('')||`<p class="empty">${q?'No match. Try another spelling.':filter==='Learned'||(filter==='Shaky'&&!kn.size)?'Finish a lesson and its words show up here.':filter==='Shaky'?'Nothing shaky right now.':'No mistakes to review.'}</p>`}
 $('q').oninput=words;$('chips').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.textContent;words()}};
-$('list').onclick=e=>{const b=e.target.closest('.row');if(b){pauseListen();speak(b.dataset.de)}};
+$('list').onclick=e=>{const b=e.target.closest('.row');if(b){pauseListen();lit(b);speak(b.dataset.de)}};
+/* the row that is being said lights up for a moment */
+function lit(b){b.classList.remove('lit');void b.offsetWidth;b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),1400)}
 
 const nums=a=>a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
 function me(){const items=[...known()],kn=items.length,solid=items.filter(x=>power(x)>=4).length,les=Object.keys(P.done).length;$('nums').innerHTML=nums([[streakNow(),'day streak'],[P.xp,'total XP'],[kn,'learned']]);
@@ -74,7 +99,7 @@ function me(){const items=[...known()],kn=items.length,solid=items.filter(x=>pow
   const dlgDone=Object.keys(P.dlg||{}).length;
   const delta=P.snap&&P.snap.day<day()&&P.snap.day>=day(-13)
     ?`<p>Since ${P.snap.day}: solid ${P.snap.solid} to ${solid}, shaky ${P.snap.shaky} to ${shakyItems.length}.</p>`:'';
-  const itemRows=list=>list.slice(0,5).map(x=>`<button class="row" data-de="${esc(x.de)}">${ic(I.spk)}<span><b lang="de">${esc(x.de)}</b><em>${esc(x.en)}</em></span>${mark(x)}</button>`).join('');
+  const itemRows=list=>list.slice(0,5).map(x=>`<button class="row" data-de="${esc(x.de)}"><span><b lang="de">${esc(x.de)}</b><em>${esc(x.en)}</em></span>${mark(x)}</button>`).join('');
   $('lookback').innerHTML=kn?`
     <p class="lb-head">${weekXp} XP in 7 days · ${activeDays} active ${activeDays===1?'day':'days'} · ${dlgDone} of ${DIALOGUES.length} dialogues</p>
     ${delta}
@@ -88,12 +113,12 @@ function me(){const items=[...known()],kn=items.length,solid=items.filter(x=>pow
       ${shakyItems.length?'<button class="main second" data-lb="listen">Listen to the shaky ones</button>':''}
     </div>`
     :'<p>Finish a lesson and this fills up: what sticks, what is shaky, and what to do next.</p>';
-  $('badges').innerHTML=[['First steps','Finish a lesson',les,1,I.chat],['On a roll','3 days in a row',P.best,3,I.fire],['Full week','7 days in a row',P.best,7,I.fire],['Flawless','A lesson with no mistakes',P.perfect,1,I.star],['Word collector','Learn 50 words and phrases',kn,50,I.book],['Lightning','20 pairs in the rush',P.rush,20,I.bolt],['Halfway','Finish 20 lessons',les,20,I.ok],['Fluent-ish','Finish all 40 lessons',les,40,I.star],['Train ride','Listen for 30 minutes',P.heardTotal/60,30,I.spk],['Solid ground','Get 50 items to Solid',solid,50,I.ok]]
-   .map(([t,s,v,g,i])=>`<div class="badge ${v>=g?'got':''}">${ic(i)}<b>${t}</b>${s}${v>=g?'':`<div class="track"><i style="width:${v/g*100}%"></i></div>`}</div>`).join('');
+  $('badges').innerHTML=[['First steps','Finish a lesson',les,1],['On a roll','Days in a row',P.best,3],['Full week','Days in a row',P.best,7],['Flawless','Lesson with no mistakes',P.perfect,1],['Word collector','Words and phrases learned',kn,50],['Lightning','Pairs in the rush',P.rush,20],['Halfway','Lessons finished',les,20],['Fluent-ish','Lessons finished',les,40],['Train ride','Minutes listened',P.heardTotal/60,30],['Solid ground','Items at Solid',solid,50]]
+   .map(([t,s,v,g])=>`<div class="badge ${v>=g?'got':''}"><u>${g}</u><b>${t}</b><span>${s}</span>${v>=g?'':`<div class="track"><i style="width:${v/g*100}%"></i></div>`}</div>`).join('');
   const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${P.set[k]===v}">${t}</button>`).join('')}</div>`;
   $('set').innerHTML=`<div><p>Daily goal (XP)</p>${seg('goal',[[10,10],[20,20],[30,30],[50,50]])}</div><div><p>German voice</p>${seg('slow',[[0,'Normal'],[1,'Slower']])}</div><div><p>Sound effects</p>${seg('sound',[[1,'On'],[0,'Off']])}</div><div>Offline: <span id="offline"></span></div><div>German: Katja, made with elevenlabs.io. English: Kristin.</div>`;offline()}
 $('lookback').onclick=e=>{const row=e.target.closest('.row'),b=e.target.closest('[data-lb]');
-  if(row)return void speak(row.dataset.de);if(!b)return;
+  if(row)return lit(row),void speak(row.dataset.de);if(!b)return;
   const shaky=[...known()].filter(x=>power(x)<3).map(x=>x.de);
   if(b.dataset.lb==='review')begin('review');
   else if(b.dataset.lb==='shaky')begin('misses',shaky.slice(0,12));
@@ -102,14 +127,14 @@ $('set').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.set[b.dat
 
 /* actions: [{t,s,tag,main,second,f}]; plain ones are list rows, main and second are big buttons */
 let shActs=[],shBack=null;
-function sheet(t,p,acts,no='Not now'){shActs=acts;$('shT').textContent=t;$('shP').textContent=p;$('shNo').textContent=no;
+function sheet(t,p,acts,no='Not now',u){setObj($('sheetStage').querySelector('.obj3'),u);$('sheetStage').hidden=u===undefined;document.body.classList.toggle('opening',u!==undefined);shActs=acts;$('shT').textContent=t;$('shP').textContent=p;$('shNo').textContent=no;
   const btn=(a,i)=>a.main||a.second?`<button class="main ${a.second?'second':''}" data-i="${i}">${esc(a.t)}</button>`:`<button data-i="${i}"><span><b>${esc(a.t)}</b><small>${esc(a.s||'')}</small></span><em>${esc(a.tag||'')}</em></button>`;
   const rows=acts.map((a,i)=>a.main||a.second?'':btn(a,i)).join(''),big=acts.map((a,i)=>a.main||a.second?btn(a,i):'').join('');
   $('shActs').innerHTML=(rows?`<div class="picks">${rows}</div>`:'')+big;
   shBack=document.activeElement;$('veil').hidden=false;$('sheet').scrollTop=0;$('shActs').querySelector('button').focus({preventScroll:true})}
-const shut=()=>{$('veil').hidden=true;shBack?.focus?.({preventScroll:true})};
+const shut=()=>{$('veil').hidden=true;document.body.classList.remove('opening');shBack?.focus?.({preventScroll:true})};
 $('shActs').onclick=e=>{const b=e.target.closest('button');if(b){const a=shActs[b.dataset.i];shut();a.f()}};
-$('shNo').onclick=shut;$('veil').onclick=e=>{if(e.target.id==='veil')shut()};
+$('shNo').onclick=shut;$('veil').onclick=e=>{if(e.target.id==='veil'||e.target.closest('#sheetStage'))shut()};
 
 /* ---------- build exercises ---------- */
 function others(x,f,n){const pool=ALL.filter(y=>y.k===x.k&&y.de!==x.de&&y.en!==x.en),out=[];for(const y of[...shuf(pool.filter(y=>y.u===x.u)),...shuf(pool.filter(y=>y.u!==x.u))]){if(!out.includes(y[f]))out.push(y[f]);if(out.length===n)break}return out}
@@ -203,7 +228,7 @@ function begin(u,l=0){const q=make(u,l);if(!q.length)return go('practice');pause
 function timer(){clearInterval(tick);$('clock').hidden=!L.left;if(!L.left)return;$('clock').textContent=L.left;tick=setInterval(()=>{if(!L||L.u!=='rush')return clearInterval(tick);if(document.hidden)return;L.left--;$('clock').textContent=L.left;$('prog').style.width=L.left/60*100+'%';if(L.left<=0){clearInterval(tick);finish()}},1000)}
 function step(){if(L.i>=L.q.length)return finish();cur=L.q[L.i];locked=false;given=null;const rush=L.u==='rush';
   $('prog').style.width=(rush?L.left/60:L.i/L.q.length)*100+'%';$('foot').className='';$('foot').hidden=rush||cur.t==='card';$('fb').hidden=true;$('check').textContent=cur.t==='new'?'Got it':'Check';$('check').disabled=cur.t!=='new';
-  draw();$('body').scrollTop=0;if((cur.t==='pick'&&cur.f==='en')||cur.listen||(cur.t==='card'&&!P.set.cards))speak(cur.de)}
+  draw();$('body').scrollTop=0;if(!still.matches)for(const[e,d]of[[$('ask'),0],[$('ex'),60]])e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:360,delay:d,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});if((cur.t==='pick'&&cur.f==='en')||cur.listen||(cur.t==='card'&&!P.set.cards))speak(cur.de)}
 function ask(label,big,snd,tip){$('ask').innerHTML=`<small>${label}</small>${big?`<b class="${tip?'tip':''}">${esc(big)}</b>`:''}${snd?`<div class="snd"><button data-s="0" aria-label="Listen">${ic(I.spk)}</button><button data-s="1">Slower</button></div>`:''}`}
 $('ask').onclick=e=>{const b=e.target.closest('[data-s]');if(b&&cur)speak(cur.de,+b.dataset.s)};
 const mute=c=>c.listen?`<button class="link" data-mute>Can't listen now</button>`:'';
@@ -273,10 +298,15 @@ function finish(){const rush=L.u==='rush',check=L.u==='check',cards=L.u==='cards
   $('endT').textContent=rush?(L.pairs>old?'New best!':"Time's up"):typeof L.u==='number'?'Lesson complete':check?(L.right===n?'You know it.':L.right>=n*.75?'Nearly there.':"Not yet. That's what this was for."):cards?'Cards done':'Practice complete';
   $('endN').innerHTML=nums([['+'+x,'XP'],rush?[L.pairs,'pairs']:check||cards?[L.right+'/'+n,check?'correct':'got it']:[Math.round(acc*100)+'%','correct'],[streakNow(),'day streak']]);
   $('endMiss').hidden=$('endFix').hidden=!miss.length;$('endMiss').innerHTML=miss.map(k=>`<button class="row" data-de="${esc(k)}">${ic(I.spk)}<span><b lang="de">${esc(k)}</b><em>${esc(BY[k].en)}</em></span></button>`).join('');$('endFix').onclick=()=>begin('misses',miss);
+  /* a finished lesson: the chapter's object comes to her, its line gets one step longer, and one sentence is yours */
+  const u=typeof L.u==='number'?L.u:L.u==='hard'?L.l.u:L.u==='unit'?L.l:undefined,step=typeof L.u==='number'?L.l:-1,got=step<0?null:shuf(slice(u,step).filter(x=>x.k==='p'))[0];
+  setObj($('endObj'),u);$('endCh').hidden=u===undefined;if(u!==undefined){$('endCh').querySelector('span').textContent=U[u].t;$('endCh').querySelector('.steps').innerHTML=[0,1,2,3].map(l=>`<i class="${l===step?'just':P.done[u+'-'+l]?'done':''}"></i>`).join('')}
+  $('endSay').hidden=!got;if(got){$('endSay').dataset.de=got.de;$('endSay').querySelector('b').textContent=got.de;$('endSay').querySelector('em').textContent=got.en}
   const low=check&&L.right<n*.75;L=null;cur=null;show('end');countUp();document.querySelectorAll('.halo').forEach(b=>b.remove());
   if(low){say('Now we know what to practise.');H().mood('look');return}
-  say(pick(LINES.end));H().mood('party');tone([523,659,784,1047],.13);
-  $('end').insertAdjacentHTML('beforeend','<i class="halo"></i><i class="halo"></i>')}
+  say(pick(LINES.end));setTimeout(()=>H().mood('party'),still.matches?0:550);tone([523,659,784,1047],.13);
+  $('slotEnd').insertAdjacentHTML('afterbegin','<i class="halo"></i>')}
+$('endSay').onclick=()=>speak($('endSay').dataset.de);
 $('endMiss').onclick=e=>{const b=e.target.closest('[data-de]');if(b)speak(b.dataset.de)};
 $('endGo').onclick=()=>{$('end').hidden=true;go(view);if(view==='learn')$('learn').scrollTop=0};
 $('quit').onclick=()=>sheet('Leave this round?',"You'll lose the progress in it. The mistakes stay saved.",[{t:'Leave',main:1,f:()=>{clearInterval(tick);hush();go(view);say("Fine, later. I'll wait here.")}}]);

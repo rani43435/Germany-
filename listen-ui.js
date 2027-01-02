@@ -28,8 +28,7 @@ const{listen,openListen,pauseListen,listenOpen,miniSync}=(()=>{
   function setup(){
     const c=choice(),l=sources(),sel=chosen(l),n=sel.items.length;
     const toggle=(k,t)=>`<button class="switch" role="switch" data-k="${k}" aria-checked="${!!c[k]}"><span>${t}</span><i></i></button>`;
-    $('lsSetup').innerHTML=`<div class="ptitle"><h1>Listen</h1><p>Works with the phone locked.</p></div>
-      ${problem?`<p class="problem" role="alert">${esc(problem)}</p>`:''}
+    $('lsSetup').innerHTML=`${problem?`<p class="problem" role="alert">${esc(problem)}</p>`:''}
       ${playlist?`<button class="back" data-back>Back to the player<em>${esc(playlist.title)}</em></button>`:''}
       <h2 class="sec">What</h2><div class="picks">${l.map(s=>`<button data-what="${s.k}" aria-pressed="${s===sel}" ${s.items.length?'':'disabled'}><b>${esc(s.t)}</b><em>${plural(s.items.length)}</em></button>`).join('')}</div>
       <h2 class="sec">How</h2><div class="picks">${Object.entries(HOW).map(([k,[t,s]])=>`<button data-how="${k}" aria-pressed="${k===c.how}"><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>
@@ -44,7 +43,7 @@ const{listen,openListen,pauseListen,listenOpen,miniSync}=(()=>{
     const key=d.what?'what':d.how?'how':d.pause?'pause':'k';$('lsSetup').querySelector(`[data-${key}="${d[key]}"]`)?.focus({preventScroll:true})};
 
   /* ---------- which view ---------- */
-  function views(){const open=listenOpen();$('lsSetup').hidden=open;$('lsPlayer').hidden=!open;if(open)draw(Listen.state);else setup();place()}
+  function views(){const open=listenOpen();$('lsSetup').hidden=$('lsHead').hidden=open;$('lsPlayer').hidden=!open;if(open)draw(Listen.state);else setup();place()}
   function listen(){choosing=false;views()}
   function miniSync(){$('mini').hidden=!playlist||!!L||!$('end').hidden||view==='listen'}
 

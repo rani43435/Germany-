@@ -10,7 +10,7 @@ function openDialogues(){pauseListen();L=null;DG=null;view='practice';show('scen
   $('sceneTitle').textContent='Dialogues';$('sceneSub').textContent='Hear a scene line by line, then take one role.';
   $('sceneBody').innerHTML=DLG_CHAPTERS.map((name,c)=>`<h3 class="dlgchap">Chapter ${c+1}: ${esc(name)}</h3><div class="modes dlglist">`+DIALOGUES.filter(d=>d.c===c).map(d=>{
     const best=P.dlg?.[d.id];
-    return`<button class="mode" data-dlg="${d.id}"><i class="ico">${ic(I.chat)}</i><span><b>${esc(d.t)}</b><em>${esc(d.s)}</em></span><em class="dlgbest">${best!==undefined?best+'%':'New'}</em></button>`}).join('')+'</div>').join('');
+    return`<button class="mode" data-dlg="${d.id}"><span><b>${esc(d.t)}</b><em>${esc(d.s)}</em></span><em class="dlgbest">${best!==undefined?best+'%':'New'}</em></button>`}).join('')+'</div>').join('');
   $('sceneFoot').innerHTML='';$('scene').scrollTop=0}
 function openDialogue(id){const d=dlgById(id);if(!d)return;
   DG={d,mode:'read',role:'y',i:-1,playing:false,token:0,english:true,right:0,tried:0,answer:[],checked:false};
@@ -86,7 +86,7 @@ function finishDialogue(){const d=DG.d,n=DG.tried||1,acc=DG.right/n,score=Math.r
   const first=P.dlg?.[d.id]===undefined;
   P.dlg=P.dlg||{};P.dlg[d.id]=Math.max(P.dlg[d.id]||0,score);
   const xp=first?10+Math.round(acc*10):5;earn(xp);save();
-  $('bXp').textContent=P.xp;$('bStreak').textContent=streakNow();
+  topBar();
   $('sceneTitle').textContent=d.t;$('sceneSub').textContent='Scene complete.';
   $('sceneBody').innerHTML=`<div class="dlg-done"><b>${score}%</b><p>${DG.right} of ${n} lines right · +${xp} XP</p>
     <p class="dlg-note">${score===100?'Word for word. Harley is impressed, quietly.':score>=60?'That would work in real life.':'Hear it again, then take the other role.'}</p></div>

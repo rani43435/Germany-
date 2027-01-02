@@ -17,9 +17,7 @@
 </head>
 <body>
 <div id="app">
-<header class="bar" id="bar"><span class="brand"><i aria-hidden="true"></i>Harley</span><div>
-<span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3C10 9 10 6 12 3Z"/></svg><b id="bStreak" aria-label="Day streak">0</b></span>
-<span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6Z"/></svg><b id="bXp" aria-label="XP">0</b></span></div></header>
+<header class="bar" id="bar"><span class="brand"><i aria-hidden="true"></i>Harley</span><div><span class="pill"><b id="bStreak">0</b><span id="bDays">days</span></span><span class="pill"><b id="bXp">0</b>XP</span></div></header>
 
 <section class="screen" id="learn">
  <h1 id="greet" lang="de"></h1>
@@ -29,6 +27,7 @@
  <div id="units"></div>
 </section>
 <section class="screen" id="listen" hidden>
+ <div class="ptitle" id="lsHead"><div><h1>Listen</h1><p>Works with the phone locked.</p></div><div class="slot" id="slotSetup"></div></div>
  <div id="lsSetup"></div>
  <div id="lsPlayer" hidden>
   <div class="hero"><div class="slot" id="slotListen"></div></div>
@@ -42,17 +41,17 @@
   <h2 class="sec">Coming up</h2><div id="lsList"></div><p class="empty" id="lsLast" hidden></p>
  </div>
 </section>
-<section class="screen" id="practice" hidden><div class="ptitle"><h1>Practice</h1><p>Short rounds with what you've already learned.</p></div><div class="modes" id="modes"></div></section>
-<section class="screen" id="words" hidden><div class="ptitle"><h1>Words</h1></div><input id="q" type="search" placeholder="Search German or English" aria-label="Search words" autocomplete="off"><div class="chips" id="chips"></div><button class="main second" id="playThese" hidden>Play these</button><div id="list"></div></section>
-<section class="screen" id="me" hidden><div class="ptitle"><h1>Your progress</h1></div><div class="nums" id="nums"></div><h2 class="sec">This week</h2><div class="week" id="week"></div><h2 class="sec">Memory</h2><div class="memory" id="memory"></div><h2 class="sec">Weekly look back</h2><div class="memory lookback" id="lookback"></div><h2 class="sec">Badges</h2><div class="badges" id="badges"></div><h2 class="sec">Settings</h2><div class="set" id="set"></div></section>
+<section class="screen" id="practice" hidden><div class="ptitle"><div><h1>Practice</h1><p>Short rounds with what you've already learned.</p></div><div class="slot" id="slotPractice"></div></div><div class="modes" id="modes"></div></section>
+<section class="screen" id="words" hidden><div class="ptitle"><div><h1>Words</h1><p id="wordsSum"></p></div><div class="slot" id="slotWords"></div></div><input id="q" type="search" placeholder="Search German or English" aria-label="Search words" autocomplete="off"><div class="chips" id="chips"></div><button class="main second" id="playThese" hidden>Play these</button><div id="list"></div></section>
+<section class="screen" id="me" hidden><div class="ptitle"><div><h1>Your<br>progress</h1></div><div class="slot" id="slotMe"></div></div><div class="nums" id="nums"></div><h2 class="sec">This week</h2><div class="week" id="week"></div><h2 class="sec">Memory</h2><div class="memory" id="memory"></div><h2 class="sec">Weekly look back</h2><div class="memory lookback" id="lookback"></div><h2 class="sec">Badges</h2><div class="badges" id="badges"></div><h2 class="sec">Settings</h2><div class="set" id="set"></div></section>
 
 <div id="mini" role="group" aria-label="Listen player" hidden><button id="miOpen" aria-label="Open the player"><b id="miText"></b><span id="miSub"></span></button><button id="miPlay" aria-label="Play"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5v14l11-7Z"/><path class="pa" d="M8 5v14M16 5v14"/></svg></button><button id="miNext" aria-label="Next"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6ZM18 6v12"/></svg></button></div>
-<nav id="nav" aria-label="Main">
-<button data-v="learn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/></svg>Learn</button>
-<button data-v="listen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4ZM17 14h3v5h-3Z"/></svg>Listen</button>
-<button data-v="practice"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6.500 7v10M17.500 7v10M21 10v4M6.500 12h11"/></svg>Practice</button>
-<button data-v="words"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1ZM12 6v14"/></svg>Words</button>
-<button data-v="me"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>You</button>
+<nav id="nav" aria-label="Main"><i id="navOn" aria-hidden="true"></i>
+<button data-v="learn">Learn</button>
+<button data-v="listen">Listen</button>
+<button data-v="practice">Practice</button>
+<button data-v="words">Words</button>
+<button data-v="me">You</button>
 </nav>
 <aside id="side" aria-label="Harley"></aside>
 <section id="lesson" hidden>
@@ -65,9 +64,9 @@
  <div id="sceneBody"></div>
  <div id="sceneFoot"></div>
 </section>
-<section id="end" hidden><div class="eslot" id="slotEnd"></div><h1 id="endT">Lesson complete</h1><div class="nums" id="endN"></div><div id="endMiss" hidden></div><button class="main" id="endFix" hidden>Practise the misses</button><button class="main" id="endGo">Continue</button></section>
+<section id="end" hidden><div class="estage"><div class="eslot" id="slotEnd"></div><span class="obj3" id="endObj" hidden><img class="pic" alt=""></span></div><p id="endCh" hidden><span></span><i class="steps"></i></p><h1 id="endT">Lesson complete</h1><button id="endSay" hidden><small>Now you can say</small><b lang="de"></b><em></em></button><div class="nums" id="endN"></div><div id="endMiss" hidden></div><button class="main" id="endFix" hidden>Practise the misses</button><button class="main" id="endGo">Continue</button></section>
 </div>
-<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT"></h2><p id="shP"></p><div id="shActs"></div><button class="link" id="shNo">Not now</button></div></div>
+<div id="veil" hidden><div id="sheetStage" aria-hidden="true" hidden><span class="obj3"><img class="pic" alt=""></span><i class="perch"></i></div><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT"></h2><p id="shP"></p><div id="shActs"></div><button class="link" id="shNo">Not now</button></div></div>
 
 <script src="course.js"></script>
 <script src="dialogue-data.js"></script>

@@ -33,9 +33,12 @@ p:[['Ich habe eine Frage.','I have a question.'],['Ich studiere in Dieburg.','I 
 
 /* one drawing per unit: a = white, b = violet, c = lavender, d = deep */
 /* chapter pictures: 3D renders in pic/, made by tools/pictures.py */
-const PIC=['hello','coffee','table','euro','bag','train','lost','snail','home','uni'].map(n=>`pic/${n}.webp`);
+const NAME=['hello','coffee','table','euro','bag','train','lost','snail','home','uni']; // also the names in chapters.glb
+const PIC=NAME.map(n=>`pic/${n}.webp`);
 
 const LINES={
+/* what she says about each chapter's object */
+see:['Say it back. Louder.','Careful. Still hot.','I don\'t eat. I judge.','Exact change, please.','Bring your own bag.','Plus twenty. Shocking.','No, the other left.','Finally, my speed.','Nice. Who pays the rent?','Catch it. I won\'t.'],
 hi:['Back again. Good.','One lesson. Then you can go.','German first, phone later.','Five minutes. I counted.','You left some words here yesterday.','Ready when you are.','Today we sound slightly more German.','I kept your seat.'],
 ok:['Correct.','Correct. Annoyingly good.','Yes. Next.','That one stays.','Clean.','A German would nod at that.','Right. You barely hesitated.','Yep.'],
 bad:['Close. Not close enough.','No. It comes back later.','That one goes back in the pile.','Good guess. Wrong language.','Not quite. Look at it again.','German did that on purpose.','Almost. Which is a no.','Keep that one in mind.'],
