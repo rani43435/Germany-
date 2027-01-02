@@ -22,3 +22,10 @@ v3-muse was better at: crash guards (Harley element/WebGL), heard credit across 
 - Part B generators checked in Node with a 63-item save: tiles always contain the answer, gap options always contain the answer once, no `den Nachbar` generated.
 - Browser test at 390/360/desktop: NOT RUN yet. The headless-Chrome download approval timed out on 2027-01-01 and must not be retried without Rane's go-ahead; the system Chromium refuses to start without a Hatch WebGL policy. Harness is ready at /tmp/v4-test.js (old-save seed, screenshots, console-error capture).
 - Locked-phone Listen playback and real 3D rendering: not tested here.
+
+## v5 look (2 Jan 2027)
+
+- The app now speaks the Harley website's visual language: light large Unbounded, hairlines instead of boxes, paper-white main button, one violet light with grain, floating glass bar. Home greets in German by the time of day.
+- Chapter pictures are 3D renders (pic/*.webp, 600 px), made by tools/pictures.py with Blender as a Python module.
+- harley.js gives the visor one clean colour and smooth normals; the texture had scratches there.
+- Tested in Chromium at 390x844, 360x640 and 1440x900: every screen, morning/day/evening greeting, one full lesson to the end screen with progress saved. Not tested on a real iPhone.

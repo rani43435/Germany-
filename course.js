@@ -32,19 +32,8 @@ w:[['die Universität','the university'],['der Professor','the professor'],['der
 p:[['Ich habe eine Frage.','I have a question.'],['Ich studiere in Dieburg.','I study in Dieburg.'],['Wo ist der Raum?','Where is the room?'],['Wann ist die Prüfung?','When is the exam?'],['Die Aufgabe ist schwierig.','The task is difficult.'],['Können Sie das erklären?','Can you explain that?'],['Wir arbeiten zusammen.','We work together.'],['Das Projekt ist fertig.','The project is finished.'],['Ich bin heute krank.',"I'm sick today."]]}];
 
 /* one drawing per unit: a = white, b = violet, c = lavender, d = deep */
-const D=(k,d,x='')=>`<path fill="${{a:'#f0ecf8',b:'#8a5cff',c:'#c9b8ff',d:'#3a2874',e:'#0d0a16'}[k]}" d="${d}" ${x}/>`,O=(k,x,y,r)=>D(k,`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`),R=(k,x,y,w,h,r)=>D(k,`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r-w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r-h}a${r} ${r} 0 0 1 ${r} ${-r}Z`);
-const S=(d,w=6,c='#c9b8ff')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const PIC=[
-R('b',12,22,72,52,18)+D('b','M28 68v22l22-18Z')+R('a',54,58,74,50,18)+D('a','M112 102v20l-22-16Z')+O('d',76,83,5)+O('d',91,83,5)+O('d',106,83,5),
-S('M52 34c-8-9 8-14 0-24M74 34c-8-9 8-14 0-24')+S('M100 62h9a14 14 0 0 1 0 28h-12',9,'#c9b8ff')+D('a','M26 48h76v34a30 30 0 0 1-30 30H56a30 30 0 0 1-30-30Z')+D('c','M80 48h22v34a30 30 0 0 1-30 30h-6c10-6 14-18 14-34Z')+R('b',14,116,102,10,5),
-O('a',70,70,42)+O('c',70,70,28)+D('b','M52 74c4-20 30-24 38-6 2 12-8 18-18 18s-19-3-20-12Z')+S('M14 30v22M22 30v22M18 56v52',5,'#f0ecf8')+S('M124 30c-8 10-8 26 0 34v44',6,'#f0ecf8'),
-O('d',86,54,40)+O('a',86,54,33)+S('M86 34v20l14 9',6,'#8a5cff')+R('b',14,102,64,14,7)+R('c',18,86,64,14,7)+R('b',12,70,40,14,7),
-D('b','M28 48h84l9 74a7 7 0 0 1-7 8H26a7 7 0 0 1-7-8Z')+D('d','M88 48h24l9 74a7 7 0 0 1-7 8H92Z')+S('M50 62V38a20 20 0 0 1 40 0v24',7,'#f0ecf8')+R('a',44,82,40,24,6)+R('b',44,88,40,6,0),
-D('a','M40 14h60a22 22 0 0 1 22 22v62a16 16 0 0 1-16 16H34a16 16 0 0 1-16-16V36a22 22 0 0 1 22-22Z')+R('e',28,34,84,36,10)+D('b','M18 80h104v12H18Z')+O('c',38,102,6)+O('c',102,102,6)+S('M44 118l-14 16M96 118l14 16M34 130h72',6)+R('b',54,20,32,8,4),
-R('c',66,16,9,116,4)+D('b','M28 26h70l18 15-18 15H28Z')+D('a','M112 66H44L26 80l18 14h68Z')+D('d','M40 132c8-12 52-12 60 0Z'),
-R('a',20,28,100,94,16)+D('b','M36 28h68a16 16 0 0 1 16 16v12H20V44a16 16 0 0 1 16-16Z')+S('M46 18v18M94 18v18',8)+O('c',44,74,7)+O('c',70,74,7)+O('b',96,74,10)+O('c',44,99,7)+O('c',70,99,7)+O('c',96,99,7),
-D('b','M70 14 126 62H14Z')+D('a','M26 62h88v62H26Z')+D('c','M88 62h26v62H88Z')+D('d','M60 86h24v38H60Z')+R('b',36,74,16,16,3)+O('a',78,106,2.500),
-D('b','M70 22 134 50 70 78 6 50Z')+D('d','M34 66v26c14 16 58 16 72 0V66L70 82Z')+S('M126 54v32',5)+O('c',126,92,7)+R('a',30,112,80,14,4)+R('c',36,104,68,8,3)];
+/* chapter pictures: 3D renders in pic/, made by tools/pictures.py */
+const PIC=['hello','coffee','table','euro','bag','train','lost','snail','home','uni'].map(n=>`pic/${n}.webp`);
 
 const LINES={
 hi:['Back again. Good.','One lesson. Then you can go.','German first, phone later.','Five minutes. I counted.','You left some words here yesterday.','Ready when you are.','Today we sound slightly more German.','I kept your seat.'],

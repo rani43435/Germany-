@@ -3,7 +3,7 @@ let view='learn',L=null,cur=null,locked=false,given=null;
 const wide=matchMedia('(min-width:1000px)'),say=t=>{$('talk').textContent=t};
 function place(){$(wide.matches?'side':L?'slotLesson':!$('scene').hidden?'slotScene':!$('end').hidden?'slotEnd':view==='listen'&&listenOpen()?'slotListen':'slotHome').append($('harley'))}
 wide.addEventListener('change',place);
-function show(id){for(const s of['learn','listen','practice','words','me','lesson','end','scene'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end'||id==='scene';$('nav').hidden=$('bar').hidden=full;miniSync();place()}
+function show(id){for(const s of['learn','listen','practice','words','me','lesson','end','scene'])$(s).hidden=s!==id;const full=id==='lesson'||id==='end'||id==='scene';$('nav').hidden=$('bar').hidden=full;document.body.dataset.s=id;miniSync();place()}
 function next(){for(let u=0;u<U.length;u++)for(let l=0;l<4;l++)if(!P.done[u+'-'+l])return[u,l];return[0,3]}
 function snapshot(){const items=[...known()],solid=items.filter(x=>power(x)>=4).length,
   shaky=items.filter(x=>power(x)<3).length;
@@ -17,14 +17,17 @@ const allDone=()=>U.every((_,u)=>[0,1,2,3].every(l=>P.done[u+'-'+l]));
 const ring=f=>`<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="fill" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${f>0?Math.min(100,f*100):0} 200"/>${f>=1?'<path d="m12 18.500 4 4 8-9"/>':''}</svg>`;
 const inUnit=u=>ALL.filter(x=>x.u===u),learnedIn=u=>{const kn=known();return inUnit(u).filter(x=>kn.has(x))};
 function learn(){const[nu,nl]=next(),t=todayXp(),g=P.set.goal,due=dueItems().length,mem=Object.keys(P.mem).length,sec=P.heard.day===day()?P.heard.sec:0,all=allDone(),les=P.lessonDay===day();
+  const hour=new Date().getHours();$('greet').innerHTML=hour<11?'Guten<br>Morgen.':hour<18?'Guten<br>Tag.':'Guten<br>Abend.';document.querySelector('.hero').classList.toggle('low',hour<11||hour>17);
+  $('goalBar').style.width=Math.min(100,t/g*100)+'%';
   $('goalText').textContent=t>=g?`Goal reached: ${t} XP`:`${t} of ${g} XP`;
-  $('todayRows').innerHTML=[['lesson',les?1:0,'Learn something new',les?'Done for today':all?'Every lesson is finished':`${U[nu].t}, lesson ${nl+1}`],
-    ['review',(P.review.day===day()?P.review.n:0)+due?(P.review.day===day()?P.review.n:0)/((P.review.day===day()?P.review.n:0)+due):mem?1:0,'Keep what you know',due?due+' due':mem?'All caught up':'Finish a lesson first',!mem],
-    ['listen',sec/300,'Listen for 5 minutes',sec>=300?'Done for today':`${Math.floor(sec/60)} of 5 minutes`]]
-    .map(([k,f,h,p,off])=>`<button data-go="${k}" ${off?'disabled':''}>${ring(f)}<span><b>${h}</b><em>${p}</em></span><i class="chev" aria-hidden="true"></i></button>`).join('');
+  $('todayRows').innerHTML=[['lesson',les?1:0,'Learn',les?'Done':all?'All finished':`Lesson ${nl+1}`,I.book],
+    ['review',(P.review.day===day()?P.review.n:0)+due?(P.review.day===day()?P.review.n:0)/((P.review.day===day()?P.review.n:0)+due):mem?1:0,'Review',due?due+' due':mem?'All clear':'After a lesson',I.redo,!mem],
+    ['listen',sec/300,'Listen',sec>=300?'Done':`${Math.floor(sec/60)} of 5 min`,I.ear]]
+    .map(([k,f,h,p,i,off])=>`<button data-go="${k}" ${off?'disabled':''}><i class="dial">${ring(f)}${f>=1?'':ic(i)}</i><b>${h}</b><em>${p}</em></button>`).join('');
   $('start').textContent=due>=8?(due>15?`Review 15 of ${due} due items`:`Review ${due} due items`):all?`Repeat ${U[nu].t}, lesson ${nl+1}`:P.xp?`Next: ${U[nu].t}, lesson ${nl+1}`:'Start the first lesson';
   $('units').innerHTML=U.map((u,i)=>{const it=inUnit(i),solid=it.filter(x=>strength(x.de)>=4).length,st=[0,1,2,3].map(l=>lessonState(i,l)),n=st.filter(x=>x==='done').length;
-    return`<button class="chapter" data-u="${i}" aria-haspopup="dialog" aria-label="${esc(`${u.t}. ${u.s}. ${n} of 4 lessons done, ${solid} of ${it.length} solid`)}"><svg class="pic" viewBox="0 0 140 140" aria-hidden="true">${PIC[i]}</svg><b>${u.t}</b><em>${u.s}</em><span class="steps">${st.map((x,l)=>`<i class="${x}">${x==='done'?ic(I.ok):l+1}</i>`).join('')}</span><small>${solid} of ${it.length} solid</small></button>`}).join('')}
+    const now=!allDone()&&st.includes('current');
+    return`<button class="chapter ${now?'cur':''}" data-u="${i}" aria-haspopup="dialog" aria-label="${esc(`${u.t}. ${u.s}. ${n} of 4 lessons done, ${solid} of ${it.length} solid`)}"><img class="pic" src="${PIC[i]}" alt="" width="600" height="600" ${i>1?'loading="lazy"':''} decoding="async"><span class="no">${String(i+1).padStart(2,'0')}</span><b>${u.t}</b><em>${u.s}</em><span class="steps">${st.map(x=>`<i class="${x}"></i>`).join('')}</span><small>${n===4?`${solid} of ${it.length} solid`:n?`${n} of 4 lessons`:'4 lessons'}</small></button>`}).join('')}
 function lessonState(u,l){const[nu,nl]=next();return P.done[u+'-'+l]?'done':u===nu&&l===nl?'current':'open'}
 function unitSheet(u){const kn=learnedIn(u),acts=[0,1,2,3].map(l=>{const st=lessonState(u,l);
     return{t:l===3?'Unit review':'Lesson '+(l+1),s:l===3?'Everything from this unit, mixed':slice(u,l).slice(0,3).map(x=>x.de).join(', '),tag:{done:'Done',current:'Next',open:'Not yet'}[st],f:()=>st==='done'?lessonSheet(u,l):begin(u,l)}});

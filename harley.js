@@ -22,10 +22,17 @@ window.harley={talk(v){talking=v},mood(m){mood=m;mt=0;
   if(m==='happy'){sv-=4;both=.8}
   if(m==='party'){sv-=5;both=1.8;if(!calm)spin=Math.PI*2}
   if(m==='look')wave=1}};
+/* the painted texture has scratches and the surface small dents on the black visor: give that area one colour and smooth normals */
+function cleanVisor(m){m=m.clone();m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vHead,vGlass;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHead=position;vGlass=normalMatrix*(vec3(position.x,position.y,position.z-1.)/vec3(137.,86.,110.));');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vHead,vGlass;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vGlass),visor));').replace('#include <map_fragment>',`#include <map_fragment>
+    vec2 q=abs(vec2(vHead.x/8.9,(vHead.z-3.1)/6.17));float e=pow(pow(q.x,3.)+pow(q.y,3.),1./3.);
+    float visor=(1.-smoothstep(.93,.97,e))*step(3.,vHead.y);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0095),visor);`)};return m}
 window.createImageBitmap=undefined; /* loads the textures as <img> blobs, which the page's security policy allows */
 new GLTFLoader().load('harley.glb',g=>{const root=g.scene;
   root.traverse(o=>{if(o.name)parts[o.name]=o;if(!o.isMesh)return;const n=o.material.name;
-    if(n==='CuteHarley_Mat'){o.material.roughness=.34;o.material.envMapIntensity=1.1}
+    if(n==='CuteHarley_Mat'){if(o.name==='Head')o.material=cleanVisor(o.material);o.material.roughness=.34;o.material.envMapIntensity=1.1}
     else if(n==='Harley_Purple')o.material=new THREE.MeshStandardMaterial({color:0x5b24c4,emissive:0x7a3cff,emissiveIntensity:/Ear|Core|Mouth/.test(o.name)?1.6:.4,roughness:.3})});
   const flat=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(r,g,b,THREE.SRGBColorSpace),toneMapped:false});
   for(const s of['L','R'])for(const[p,m]of[['',flat(.72,.62,1)],['_Iris',flat(.84,.79,1)],['_Shine',flat(1,1,1)]]){const o=parts['Eye'+s+p];if(o){o.material=m;o.userData.b=o.position.clone()}}

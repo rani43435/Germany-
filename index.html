@@ -5,25 +5,27 @@
 <title>Harley Deutsch</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="A German learning app for English speakers, beginner level A1, taught by Harley, a small white and purple 3D robot who talks and reacts. It has lesson chapters, a listening player for the train, spaced review, flashcards, a speed round, a searchable word list and a profile with streak, weekly XP and badges. Dark violet phone app look. Similar in idea to gamified language course apps.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0a16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Harley Deutsch">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="harley-icon.png">
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@300;400;600&display=swap">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div id="app">
-<header class="bar" id="bar"><span class="brand">Harley Deutsch</span><div>
+<header class="bar" id="bar"><span class="brand"><i aria-hidden="true"></i>Harley</span><div>
 <span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3C10 9 10 6 12 3Z"/></svg><b id="bStreak" aria-label="Day streak">0</b></span>
 <span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6Z"/></svg><b id="bXp" aria-label="XP">0</b></span></div></header>
 
 <section class="screen" id="learn">
+ <h1 id="greet" lang="de"></h1>
  <div class="hero"><div class="slot" id="slotHome"><div id="harley"><div id="talk" aria-live="polite">Hi, I'm Harley. Let's speak German.</div><div id="view3d"><svg class="face" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 19 19 9l6 7ZM50 19 45 9l-6 7Z" fill="#f0ecf8"/><ellipse cx="32" cy="34" rx="22" ry="19" fill="#f0ecf8"/><rect x="16" y="25" width="32" height="18" rx="9" fill="#0d0a16"/><ellipse cx="25" cy="34" rx="4" ry="5" fill="#c9b8ff"/><ellipse cx="39" cy="34" rx="4" ry="5" fill="#c9b8ff"/></svg></div></div></div></div>
- <div class="today"><p>Today<span id="goalText"></span></p><div id="todayRows"></div><button class="main" id="start">Start</button></div>
+ <button class="main" id="start">Start</button>
+ <div class="today"><div id="todayRows"></div><p>Today<span id="goalText"></span></p><div class="track"><i id="goalBar"></i></div></div>
  <div id="units"></div>
 </section>
 <section class="screen" id="listen" hidden>
