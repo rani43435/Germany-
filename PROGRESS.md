@@ -62,3 +62,8 @@ Both were opened side by side at 390x844 and 1440x900 (the website from its repo
 - Also looked at: rush, check-up, result with misses, dialogue reading, role and result, player and mini player. Dialogues now scroll to your line (the code scrolled the wrong element before).
 - Scrolling Learn: about 11 frames a second without a GPU. The app's own code takes 1 to 4 ms of each frame; about 27 draw calls.
 - Not tested: a real iPhone or Safari, real frame rate on a GPU, listening with the phone locked (its code did not change), the look of lusion.co (the page opened but stayed on its loading screen: its files come from a host the build machine cannot reach).
+
+### Review before publishing (2 Jan 2027, evening)
+
+- Long dialogue titles ran into Harley's hand: smaller title and place. All ten titles now leave at least 16 px at 390, 360 and 320.
+- Checked again: one lesson to its end, saved progress, every screen for text running out of the page, and the version without WebGL.
