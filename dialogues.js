@@ -11,7 +11,7 @@ function openDialogues(){pauseListen();L=null;DG=null;view='practice';show('scen
   $('sceneBody').innerHTML=DLG_CHAPTERS.map((name,c)=>`<h3 class="dlgchap">Chapter ${c+1}: ${esc(name)}</h3><div class="modes dlglist">`+DIALOGUES.filter(d=>d.c===c).map(d=>{
     const best=P.dlg?.[d.id];
     return`<button class="mode" data-dlg="${d.id}"><span><b>${esc(d.t)}</b><em>${esc(d.s)}</em></span><em class="dlgbest">${best!==undefined?best+'%':'New'}</em></button>`}).join('')+'</div>').join('');
-  $('sceneFoot').innerHTML='';$('scene').scrollTop=0}
+  $('sceneFoot').innerHTML='';$('sceneBody').scrollTop=0}
 function openDialogue(id){const d=dlgById(id);if(!d)return;
   DG={d,mode:'read',role:'y',i:-1,playing:false,token:0,english:true,right:0,tried:0,answer:[],checked:false};
   show('scene');renderDialogue();say(d.t+'. Tap a line to hear it.')}
@@ -56,18 +56,20 @@ async function roleStep(){const d=DG.d;
   if(who!==DG.role){DG.answer=[];DG.checked=false;
     $('sceneBody').innerHTML=`<div class="dlg">${past}${lineHTML(d,DG.i,{cls:'now'})}</div>`;
     $('sceneFoot').innerHTML='<button class="main" id="dlgNext">Continue</button>';
-    $('scene').scrollTop=$('scene').scrollHeight;
+    $('sceneBody').scrollTop=$('sceneBody').scrollHeight;
     const token=DG.token;await speakText(de,'de');
     if(DG&&DG.token===token&&DG.mode==='role')$('dlgNext')?.focus({preventScroll:true});
     return}
   DG.tiles=roleTiles(de);DG.answer=[];DG.checked=false;
   $('sceneBody').innerHTML=`<div class="dlg">${past}</div>
-    <div class="dlg-prompt"><small>Your line — say it in German</small><b>${esc(en)}</b></div>
+    <div class="dlg-prompt"><small>Your line, in German</small><b>${esc(en)}</b></div>
     <div id="ans"></div>
     <div class="tiles">${DG.tiles.map((s,i)=>`<button class="tile" data-t="${i}">${esc(s)}</button>`).join('')}</div>
     <p class="dlg-fb" id="dlgFb" hidden></p>`;
   $('sceneFoot').innerHTML='<button class="main" id="dlgCheck" disabled>Check</button>';
-  $('scene').scrollTop=$('scene').scrollHeight}
+  $('sceneBody').scrollTop=$('sceneBody').scrollHeight;
+  const ask=document.querySelector('.dlg-prompt'),over=ask.getBoundingClientRect().top-$('sceneBody').getBoundingClientRect().top;
+  if(over<0)$('sceneBody').scrollTop+=over-8}
 function checkRole(){const[who,de,en]=DG.d.lines[DG.i];
   if(DG.checked){DG.i++;return roleStep()}
   const said=DG.answer.map(i=>DG.tiles[i]).join(' '),want=toks(de).join(' ');
@@ -76,7 +78,7 @@ function checkRole(){const[who,de,en]=DG.d.lines[DG.i];
   const fb=$('dlgFb');fb.hidden=false;fb.className='dlg-fb '+(ok?'ok':'bad');
   fb.innerHTML=`${esc(ok?pick(LINES.ok):pick(LINES.bad))}<span><bdi lang="de">${esc(de)}</bdi><br>${esc(en)}</span>`;
   H().mood(ok?'happy':'sad');tone(ok?[660,880]:[330,250],.09);speakText(de,'de');
-  $('dlgCheck').textContent='Continue';$('scene').scrollTop=$('scene').scrollHeight}
+  $('dlgCheck').textContent='Continue';$('sceneBody').scrollTop=$('sceneBody').scrollHeight}
 /* three lines worth keeping: they join the review list as new, due tomorrow */
 function keepHTML(d){const items=dlgReview(d),all=items.every(x=>P.mem[x.de]);
   return`<section class="dlg-keep"><h3>${all?'In your review':'Worth keeping'}</h3>
@@ -95,7 +97,7 @@ function finishDialogue(){const d=DG.d,n=DG.tried||1,acc=DG.right/n,score=Math.r
   $('sceneFoot').innerHTML=`<button class="main" id="dlgAgain">Take the other role</button>
     <button class="main second" id="dlgBack">All dialogues</button>`;
   DG.mode='done';say(pick(LINES.end));H().mood('party');tone([523,659,784,1047],.13);
-  $('scene').scrollTop=0}
+  $('sceneBody').scrollTop=0}
 
 $('sceneBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
