@@ -64,6 +64,7 @@ Both were opened side by side at 390x844 and 1440x900 (the website from its repo
 - Not tested: a real iPhone or Safari, real frame rate on a GPU, listening with the phone locked (its code did not change), the look of lusion.co (the page opened but stayed on its loading screen: its files come from a host the build machine cannot reach).
 
 - Taps are silent: nav, chapters, options, word tiles and poking Harley. A right answer is silent too. Only wrong and finished make a sound.
+- Wrong options look like the right one: questions among questions, nouns with an article among nouns, verbs among verbs. The full stop and exclamation mark are not shown on options.
 
 ### Review before publishing (2 Jan 2027, evening)
 
